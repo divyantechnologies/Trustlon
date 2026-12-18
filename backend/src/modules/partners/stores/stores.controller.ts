@@ -1,10 +1,10 @@
 import { BadRequestException, Controller, Delete, Get, Header, Param, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
-import { AuthUser } from '../../common/auth/auth-user';
-import { CurrentUser } from '../../common/auth/decorators';
-import { OptionalJwtAuthGuard } from '../../common/auth/optional-jwt-auth.guard';
-import { JwtAuthGuard } from '../../common/auth/jwt-auth.guard';
+import { AuthUser } from '../../../middlewares/auth/auth-user';
+import { CurrentUser } from '../../../middlewares/auth/decorators';
+import { OptionalJwtAuthGuard } from '../../../middlewares/auth/optional-jwt-auth.guard';
+import { JwtAuthGuard } from '../../../middlewares/auth/jwt-auth.guard';
 import { LocalQueryDto } from './dto';
 import { StoreProductQueryDto } from './store-products.dto';
 import { StoresService } from './stores.service';

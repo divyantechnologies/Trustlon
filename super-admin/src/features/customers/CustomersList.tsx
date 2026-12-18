@@ -29,6 +29,8 @@ export interface CustomerRow {
   b2b: string | null;
   orders: number;
   lifetimeValuePaise: number;
+  /** Saved delivery PIN codes, default first. */
+  pincodes: string[];
   joinedAt: string;
   lastLoginAt: string | null;
 }
@@ -128,6 +130,22 @@ export function CustomersList() {
                 hideOnMobile: true,
               },
               {
+                key: 'pincodes',
+                header: 'Saved PIN codes',
+                cell: (c) =>
+                  c.pincodes.length ? (
+                    <span className="tabular-nums">
+                      {c.pincodes.slice(0, 2).join(', ')}
+                      {c.pincodes.length > 2 && (
+                        <span className="text-slate-500"> +{c.pincodes.length - 2}</span>
+                      )}
+                    </span>
+                  ) : (
+                    '—'
+                  ),
+                hideOnMobile: true,
+              },
+              {
                 key: 'orders',
                 header: 'Orders',
                 align: 'end',
@@ -135,7 +153,7 @@ export function CustomersList() {
               },
               {
                 key: 'ltv',
-                header: 'Lifetime value',
+                header: 'Total spend',
                 align: 'end',
                 cell: (c) => (
                   <span className="tabular-nums">{moneyWhole(c.lifetimeValuePaise)}</span>

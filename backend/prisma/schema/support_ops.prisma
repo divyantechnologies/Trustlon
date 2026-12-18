@@ -1,0 +1,409 @@
+/// Support and Finance Ops panel (panel design page 7): order reassignments, canned replies,
+/// partner payout runs and chargebacks.
+
+enum ReassignmentKind {
+  /// Staff moved the order to another dealer.
+  MANUAL
+  /// Staff moved it to the official brand store.
+  TO_OFFICIAL_STORE
+  /// The routing engine moved it after the dealer missed the acceptance SLA.
+  AUTO
+}
+
+/// Every time an order moved from one seller to another.
+model OrderReassignment {
+  id             String           @id @default(uuid()) @db.Uuid
+  subOrderId     String           @map("sub_order_id") @db.Uuid
+  subOrderNumber String           @map("sub_order_number") @db.VarChar(24)
+  kind           ReassignmentKind
+  fromVendorId   String           @map("from_vendor_id") @db.Uuid
+  fromVendorName String           @map("from_vendor_name") @db.VarChar(120)
+  toVendorId     String           @map("to_vendor_id") @db.Uuid
+  toVendorName   String           @map("to_vendor_name") @db.VarChar(120)
+  reason         String           @db.VarChar(300)
+  byId           String?          @map("by_id") @db.Uuid
+  byName         String?          @map("by_name") @db.VarChar(100)
+  createdAt      DateTime         @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([subOrderId])
+  @@map("order_reassignments")
+}
+
+/// Saved answers agents insert into ticket replies.
+model CannedReply {
+  id          String   @id @default(uuid()) @db.Uuid
+  title       String   @db.VarChar(80)
+  body        String   @db.VarChar(2000)
+  /// A ticket topic (ORDER, DELIVERY…), or null for any.
+  category    String?  @db.VarChar(20)
+  uses        Int      @default(0)
+  createdById String?  @map("created_by_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([category])
+  @@map("canned_replies")
+}
+
+enum PayoutRunStatus {
+  PENDING_APPROVAL
+  APPROVED
+  PAID
+  CANCELLED
+}
+
+/// A batch of partner payouts, approved by a second person before money moves.
+model PayoutRun {
+  id              String          @id @default(uuid()) @db.Uuid
+  runNumber       String          @unique @map("run_number") @db.VarChar(24)
+  status          PayoutRunStatus @default(PENDING_APPROVAL)
+  /// Sub-orders eligible on or before this date are included.
+  cutoffOn        DateTime        @map("cutoff_on") @db.Date
+  partners        Int
+  subOrders       Int             @map("sub_orders")
+  grossPaise      Int             @map("gross_paise")
+  deductionsPaise Int             @map("deductions_paise")
+  netPaise        Int             @map("net_paise")
+  note            String?         @db.VarChar(300)
+  createdById     String?         @map("created_by_id") @db.Uuid
+  createdByName   String?         @map("created_by_name") @db.VarChar(100)
+  approvedAt      DateTime?       @map("approved_at")
+  paidAt          DateTime?       @map("paid_at")
+  cancelledAt     DateTime?       @map("cancelled_at")
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+
+  lines PayoutLine[]
+  items PayoutItem[]
+
+  @@index([status, createdAt])
+  @@map("payout_runs")
+}
+
+/// One partner's payout inside a run, with the deductions behind it.
+model PayoutLine {
+  id              String    @id @default(uuid()) @db.Uuid
+  runId           String    @map("run_id") @db.Uuid
+  vendorId        String    @map("vendor_id") @db.Uuid
+  vendorName      String    @map("vendor_name") @db.VarChar(120)
+  subOrders       Int       @map("sub_orders")
+  grossPaise      Int       @map("gross_paise")
+  commissionPaise Int       @map("commission_paise")
+  gatewayFeePaise Int       @map("gateway_fee_paise")
+  gstOnFeesPaise  Int       @map("gst_on_fees_paise")
+  tcsPaise        Int       @map("tcs_paise")
+  tdsPaise        Int       @map("tds_paise")
+  netPaise        Int       @map("net_paise")
+  /// COD commission the partner owed, taken out of this payout (included in netPaise).
+  codNettedPaise  Int       @default(0) @map("cod_netted_paise")
+  /// Bank transfer sent through RazorpayX: its payout id and state (QUEUED, PROCESSING, PAID, FAILED).
+  providerPayoutId String?  @unique @map("provider_payout_id") @db.VarChar(60)
+  transferStatus  String?   @map("transfer_status") @db.VarChar(12)
+  transferError   String?   @map("transfer_error") @db.VarChar(300)
+  utr             String?   @db.VarChar(40)
+  paidAt          DateTime? @map("paid_at")
+
+  run   PayoutRun    @relation(fields: [runId], references: [id], onDelete: Cascade)
+  items PayoutItem[]
+
+  @@index([runId])
+  @@index([vendorId])
+  @@map("payout_lines")
+}
+
+/// The sub-orders a payout line pays for; a sub-order is paid out once.
+model PayoutItem {
+  id         String @id @default(uuid()) @db.Uuid
+  runId      String @map("run_id") @db.Uuid
+  lineId     String @map("line_id") @db.Uuid
+  subOrderId String @unique @map("sub_order_id") @db.Uuid
+  netPaise   Int    @map("net_paise")
+
+  run  PayoutRun  @relation(fields: [runId], references: [id], onDelete: Cascade)
+  line PayoutLine @relation(fields: [lineId], references: [id], onDelete: Cascade)
+
+  @@index([runId])
+  @@index([lineId])
+  @@map("payout_items")
+}
+
+enum ChargebackStatus {
+  OPEN
+  EVIDENCE_SUBMITTED
+  WON
+  LOST
+}
+
+/// A customer disputing a card or UPI payment with their bank, raised through the gateway.
+model Chargeback {
+  id           String           @id @default(uuid()) @db.Uuid
+  /// Razorpay dispute id, when the chargeback came in by webhook.
+  disputeId    String?          @unique @map("dispute_id") @db.VarChar(60)
+  paymentId    String           @map("payment_id") @db.VarChar(60)
+  orderId      String?          @map("order_id") @db.Uuid
+  orderNumber  String?          @map("order_number") @db.VarChar(20)
+  amountPaise  Int              @map("amount_paise")
+  reason       String           @db.VarChar(300)
+  status       ChargebackStatus @default(OPEN)
+  /// Last day to send evidence to the gateway.
+  respondBy    DateTime         @map("respond_by") @db.Date
+  evidence     String?          @db.VarChar(1000)
+  outcomeNote  String?          @map("outcome_note") @db.VarChar(300)
+  createdById  String?          @map("created_by_id") @db.Uuid
+  closedAt     DateTime?        @map("closed_at")
+  createdAt    DateTime         @default(now()) @map("created_at")
+  updatedAt    DateTime         @updatedAt @map("updated_at")
+
+  @@index([status, respondBy])
+  @@index([paymentId])
+  @@map("chargebacks")
+}
+
+enum CallStatus {
+  CONNECTED
+  NO_ANSWER
+  BUSY
+  FAILED
+}
+
+/// A call to a customer or partner made through the masked number, as the agent logged it.
+model MaskedCall {
+  id          String     @id @default(uuid()) @db.Uuid
+  ticketId    String?    @map("ticket_id") @db.Uuid
+  orderId     String?    @map("order_id") @db.Uuid
+  /// Ticket or order number the call was about, for the log.
+  reference   String     @db.VarChar(24)
+  /// CUSTOMER or PARTNER.
+  party       String     @db.VarChar(10)
+  partyName   String     @map("party_name") @db.VarChar(120)
+  /// Masked number shown to the agent, never the real one.
+  maskedTo    String     @map("masked_to") @db.VarChar(20)
+  provider    String     @default("MANUAL") @db.VarChar(20)
+  status      CallStatus
+  durationSec Int        @default(0) @map("duration_sec")
+  outcome     String     @db.VarChar(500)
+  agentId     String?    @map("agent_id") @db.Uuid
+  agentName   String?    @map("agent_name") @db.VarChar(100)
+  createdAt   DateTime   @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([ticketId])
+  @@index([orderId])
+  @@map("masked_calls")
+}
+
+/// Satisfaction survey sent to the customer when their ticket is resolved.
+model CsatSurvey {
+  id         String    @id @default(uuid()) @db.Uuid
+  ticketId   String    @unique @map("ticket_id") @db.Uuid
+  token      String    @unique @db.VarChar(48)
+  /// 1 (very unhappy) to 5 (very happy).
+  rating     Int?
+  comment    String?   @db.VarChar(500)
+  sentAt     DateTime  @default(now()) @map("sent_at")
+  answeredAt DateTime? @map("answered_at")
+
+  @@index([answeredAt])
+  @@map("csat_surveys")
+}
+
+enum CodRemittanceMethod {
+  BANK_TRANSFER
+  UPI
+  CASH_DEPOSIT
+  NETTED_FROM_PAYOUT
+  WRITTEN_OFF
+}
+
+/// Money a partner paid against the COD commission and fees they owe.
+model CodRemittance {
+  id             String              @id @default(uuid()) @db.Uuid
+  vendorId       String              @map("vendor_id") @db.Uuid
+  vendorName     String              @map("vendor_name") @db.VarChar(120)
+  amountPaise    Int                 @map("amount_paise")
+  method         CodRemittanceMethod
+  utr            String?             @db.VarChar(40)
+  receivedOn     DateTime            @map("received_on") @db.Date
+  /// Set when the amount was taken out of a payout run.
+  payoutRunId    String?             @map("payout_run_id") @db.Uuid
+  note           String?             @db.VarChar(300)
+  recordedById   String?             @map("recorded_by_id") @db.Uuid
+  recordedByName String?             @map("recorded_by_name") @db.VarChar(100)
+  createdAt      DateTime            @default(now()) @map("created_at")
+
+  @@index([vendorId, receivedOn])
+  @@index([payoutRunId])
+  @@index([utr])
+  @@map("cod_remittances")
+}
+
+/// One line of the brand's bank statement, matched to a settlement, COD remittance or payout.
+model BankStatementLine {
+  id            String    @id @default(uuid()) @db.Uuid
+  /// Hash of date, reference, amounts and narration, so the same line is imported once.
+  fingerprint   String    @unique @db.VarChar(64)
+  statementName String?   @map("statement_name") @db.VarChar(120)
+  txnOn         DateTime  @map("txn_on") @db.Date
+  narration     String    @db.VarChar(300)
+  reference     String?   @db.VarChar(60)
+  creditPaise   Int       @default(0) @map("credit_paise")
+  debitPaise    Int       @default(0) @map("debit_paise")
+  /// SETTLEMENT, COD, PAYOUT or MANUAL; empty while unmatched.
+  matchKind     String?   @map("match_kind") @db.VarChar(12)
+  matchRef      String?   @map("match_ref") @db.VarChar(80)
+  matchNote     String?   @map("match_note") @db.VarChar(300)
+  matchedAt     DateTime? @map("matched_at")
+  importedById  String?   @map("imported_by_id") @db.Uuid
+  importedAt    DateTime  @default(now()) @map("imported_at")
+
+  @@index([txnOn])
+  @@index([matchKind])
+  @@index([reference])
+  @@map("bank_statement_lines")
+}
+
+enum WriteOffStatus {
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+}
+
+/// Money given up as not recoverable: a partner's COD balance or an unmatched bank line.
+/// A finance controller approves it (maker-checker, policy "finance.write_off").
+model WriteOff {
+  id              String         @id @default(uuid()) @db.Uuid
+  /// COD_BALANCE or BANK_LINE.
+  kind            String         @db.VarChar(12)
+  vendorId        String?        @map("vendor_id") @db.Uuid
+  vendorName      String?        @map("vendor_name") @db.VarChar(120)
+  bankLineId      String?        @map("bank_line_id") @db.Uuid
+  amountPaise     Int            @map("amount_paise")
+  reason          String         @db.VarChar(300)
+  status          WriteOffStatus @default(PENDING_APPROVAL)
+  requestedById   String?        @map("requested_by_id") @db.Uuid
+  requestedByName String?        @map("requested_by_name") @db.VarChar(100)
+  decidedAt       DateTime?      @map("decided_at")
+  createdAt       DateTime       @default(now()) @map("created_at")
+
+  @@index([status, createdAt])
+  @@index([vendorId])
+  @@map("write_offs")
+}
+
+enum CounterfeitSource {
+  VERIFY_PAGE
+  SCAN_ALERT
+  REPORT
+  STAFF
+}
+
+enum CounterfeitStatus {
+  NEW
+  INVESTIGATING
+  WITH_BRAND
+  DECIDED
+}
+
+enum CounterfeitDecision {
+  COUNTERFEIT
+  GENUINE
+  INCONCLUSIVE
+}
+
+/// A suspected fake product: from the verify page, a scan alert or a report (Counterfeit intake).
+model CounterfeitCase {
+  id               String               @id @default(uuid()) @db.Uuid
+  caseNumber       String               @unique @map("case_number") @db.VarChar(20)
+  source           CounterfeitSource
+  status           CounterfeitStatus    @default(NEW)
+  code             String?              @db.VarChar(64)
+  organizationId   String?              @map("organization_id") @db.Uuid
+  brandName        String?              @map("brand_name") @db.VarChar(160)
+  productId        String?              @map("product_id") @db.Uuid
+  productName      String?              @map("product_name") @db.VarChar(200)
+  /// Partner the customer bought from, when known.
+  vendorId         String?              @map("vendor_id") @db.Uuid
+  vendorName       String?              @map("vendor_name") @db.VarChar(120)
+  purchasedFrom    String?              @map("purchased_from") @db.VarChar(200)
+  description      String               @db.VarChar(1000)
+  reporterName     String?              @map("reporter_name") @db.VarChar(100)
+  reporterContact  String?              @map("reporter_contact") @db.VarChar(120)
+  userId           String?              @map("user_id") @db.Uuid
+  scanAlertId      String?              @unique @map("scan_alert_id") @db.Uuid
+  reportId         String?              @unique @map("report_id") @db.Uuid
+  assigneeName     String?              @map("assignee_name") @db.VarChar(100)
+  routedAt         DateTime?            @map("routed_at")
+  routeNote        String?              @map("route_note") @db.VarChar(500)
+  decision         CounterfeitDecision?
+  decisionNote     String?              @map("decision_note") @db.VarChar(1000)
+  decidedByName    String?              @map("decided_by_name") @db.VarChar(100)
+  decidedAt        DateTime?            @map("decided_at")
+  createdAt        DateTime             @default(now()) @map("created_at")
+  updatedAt        DateTime             @updatedAt @map("updated_at")
+
+  evidence CounterfeitEvidence[]
+
+  @@index([status, createdAt])
+  @@index([code])
+  @@index([organizationId])
+  @@map("counterfeit_cases")
+}
+
+/// A note or photo on a counterfeit case.
+model CounterfeitEvidence {
+  id          String   @id @default(uuid()) @db.Uuid
+  caseId      String   @map("case_id") @db.Uuid
+  /// NOTE or PHOTO.
+  kind        String   @db.VarChar(8)
+  body        String?  @db.VarChar(1000)
+  storageKey  String?  @unique @map("storage_key") @db.VarChar(200)
+  contentType String?  @map("content_type") @db.VarChar(40)
+  /// CUSTOMER or STAFF.
+  addedBy     String   @map("added_by") @db.VarChar(10)
+  authorName  String?  @map("author_name") @db.VarChar(100)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  case CounterfeitCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  @@index([caseId, createdAt])
+  @@map("counterfeit_evidence")
+}
+
+/// Finance automation switches (one row, id "default"), set in Support and Finance Ops › Automation.
+model FinanceAutomation {
+  id               String   @id @default("default") @db.VarChar(20)
+  /// Pull the gateway settlement report every few hours.
+  settlementSync   Boolean  @default(true) @map("settlement_sync")
+  /// Pull the bank (RazorpayX current account) statement every few hours.
+  bankSync         Boolean  @default(true) @map("bank_sync")
+  /// Record a COD remittance when a bank credit carries a partner's Trustlon ID.
+  codIdMatch       Boolean  @default(true) @map("cod_id_match")
+  /// Prepare a payout run on payoutWeekday; it still waits for a finance controller.
+  autoPayoutRun    Boolean  @default(false) @map("auto_payout_run")
+  /// ISO weekday, 1 = Monday.
+  payoutWeekday    Int      @default(1) @map("payout_weekday")
+  /// Send each partner's transfer through RazorpayX as soon as a run is approved.
+  autoSendPayouts  Boolean  @default(false) @map("auto_send_payouts")
+  updatedById      String?  @map("updated_by_id") @db.Uuid
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@map("finance_automation")
+}
+
+/// One run of an automation job, kept for the Automation page.
+model AutomationRun {
+  id         String    @id @default(uuid()) @db.Uuid
+  /// settlements, bank, payout-run, payouts-send, webhook
+  job        String    @db.VarChar(20)
+  /// SCHEDULE, MANUAL or WEBHOOK
+  trigger    String    @db.VarChar(10)
+  /// RUNNING, OK, FAILED or SKIPPED
+  status     String    @db.VarChar(10)
+  summary    String?   @db.VarChar(500)
+  startedAt  DateTime  @default(now()) @map("started_at")
+  finishedAt DateTime? @map("finished_at")
+
+  @@index([job, startedAt])
+  @@map("automation_runs")
+}

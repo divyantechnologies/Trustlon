@@ -174,7 +174,7 @@ function CategoryListing({ category }: { category: CategoryDetail }) {
       ? [
           {
             key: 'store' as const,
-            label: `Vendor: ${stores.find((store) => store.slug === query.store)?.name ?? query.store}`,
+            label: `Dealer: ${stores.find((store) => store.slug === query.store)?.name ?? query.store}`,
           },
         ]
       : []),
@@ -310,7 +310,7 @@ function CategoryListing({ category }: { category: CategoryDetail }) {
                 </h2>
                 <p className="mt-3 text-slate-500">
                   {active.length
-                    ? 'Try a wider price range or a different vendor.'
+                    ? 'Try a wider price range or a different dealer.'
                     : 'Explore another category or check back soon.'}
                 </p>
                 {active.length > 0 && (

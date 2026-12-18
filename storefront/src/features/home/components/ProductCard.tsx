@@ -98,7 +98,7 @@ export function ProductCard({
           {product.seller.isPlatformOwned
             ? 'Sold by Trustlon'
             : product.seller.isVerified
-              ? 'Verified seller'
+              ? 'Verified dealer'
               : 'Escrow protected'}
         </p>
         <div className="mt-auto">

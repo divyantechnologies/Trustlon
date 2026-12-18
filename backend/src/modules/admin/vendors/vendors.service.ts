@@ -57,6 +57,7 @@ export class AdminVendorsService {
       ...(query.status ? { status: query.status } : {}),
       ...(query.kyc ? { kyc: { status: query.kyc } } : {}),
       ...(query.underReview !== undefined ? { underReview: query.underReview } : {}),
+      ...(query.type ? { isPlatformOwned: query.type === 'brand' } : {}),
       ...(query.q
         ? {
             OR: [
@@ -65,6 +66,7 @@ export class AdminVendorsService {
               { gstin: { contains: query.q.toUpperCase() } },
               { slug: { contains: query.q.toLowerCase() } },
               { owner: { email: { contains: query.q.toLowerCase() } } },
+              { organization: { trustlonId: { contains: query.q.trim().toUpperCase() } } },
             ],
           }
         : {}),
@@ -85,11 +87,17 @@ export class AdminVendorsService {
         include: {
           kyc: { select: { status: true } },
           owner: { select: { email: true, mobile: true } },
+          pickup: { select: { city: true } },
+          _count: { select: { products: { where: { deletedAt: null } } } },
+          organization: {
+            select: { id: true, trustlonId: true, orgType: true, partnerType: true },
+          },
         },
       }),
       this.prisma.vendor.count({ where }),
     ]);
-    const gmv = await this.gmvFor(rows.map((row) => row.id));
+    const ids = rows.map((row) => row.id);
+    const [gmv, scorecard] = await Promise.all([this.gmvFor(ids), this.scorecardFor(ids)]);
     const items = rows.map((vendor) => ({
       id: vendor.id,
       slug: vendor.slug,
@@ -102,17 +110,40 @@ export class AdminVendorsService {
       trustScore: vendor.trustScore,
       isVerified: vendor.isVerified,
       isPlatformOwned: vendor.isPlatformOwned,
+      /** Organization type (panel design): BRAND, or the partner type. */
+      orgType:
+        vendor.organization?.orgType === 'BRAND' || (!vendor.organization && vendor.isPlatformOwned)
+          ? 'BRAND'
+          : (vendor.organization?.partnerType ?? 'DEALER'),
+      organizationId: vendor.organization?.id ?? null,
+      trustlonId: vendor.organization?.trustlonId ?? null,
       underReview: vendor.underReview,
       payoutsOnHold: vendor.payoutsOnHold,
       gmvPaise: gmv.get(vendor.id) ?? 0,
       email: vendor.owner?.email ?? null,
+      mobile: vendor.owner?.mobile ?? null,
+      pincode: vendor.pickupPincode,
+      city: vendor.pickup?.city ?? null,
+      skus: vendor._count.products,
+      rating: scorecard.get(vendor.id)?.rating ?? null,
+      reviews: scorecard.get(vendor.id)?.reviews ?? 0,
+      onTimePercent: scorecard.get(vendor.id)?.onTimePercent ?? null,
       joinedAt: vendor.createdAt,
     }));
     if (query.sort === 'gmv') items.sort((a, b) => b.gmvPaise - a.gmvPaise);
     if (csv) {
       return toCsv(
         [
+          'Trustlon ID',
+          'Code',
+          'Type',
           'Name',
+          'City',
+          'PIN code',
+          'Owner mobile',
+          'SKUs',
+          'Rating',
+          'On-time delivery (%)',
           'Legal name',
           'GSTIN',
           'Plan',
@@ -124,7 +155,16 @@ export class AdminVendorsService {
           'Joined',
         ],
         items.map((v) => [
+          v.trustlonId,
+          v.slug,
+          v.orgType,
           v.name,
+          v.city,
+          v.pincode,
+          v.mobile,
+          v.skus,
+          v.rating,
+          v.onTimePercent,
           v.legalName,
           v.gstin,
           v.plan,
@@ -180,6 +220,7 @@ export class AdminVendorsService {
         notes: { orderBy: { createdAt: 'desc' }, take: 50 },
         trustScores: { orderBy: { recordedOn: 'desc' }, take: 90 },
         owner: { select: { id: true, fullName: true, email: true, mobile: true } },
+        organization: { select: { id: true, trustlonId: true } },
       },
     });
     if (!vendor) throw new NotFoundException('Vendor not found');
@@ -244,6 +285,8 @@ export class AdminVendorsService {
       pickupPincode: vendor.pickupPincode,
       logoUrl: vendor.logoUrl,
       joinedAt: vendor.createdAt,
+      organizationId: vendor.organization?.id ?? null,
+      trustlonId: vendor.organization?.trustlonId ?? null,
       kycApprovedAt: vendor.kycApprovedAt,
       owner: vendor.owner,
       gmvPaise: gmv.get(id) ?? 0,
@@ -332,6 +375,13 @@ export class AdminVendorsService {
         data: {
           kycApprovedAt: now,
           ...(kyc.vendor.status === VendorStatus.PENDING ? { status: VendorStatus.ACTIVE } : {}),
+        },
+      });
+      await tx.organization.updateMany({
+        where: { vendorId },
+        data: {
+          applicationStatus: 'APPROVED',
+          ...(kyc.vendor.status === VendorStatus.PENDING ? { status: 'LIVE' as const } : {}),
         },
       });
       await this.audit.log(
@@ -440,6 +490,10 @@ export class AdminVendorsService {
           isFeatured: false,
         },
       });
+      await tx.organization.updateMany({
+        where: { vendorId },
+        data: { status: 'SUSPENDED', statusReason: reason.slice(0, 300), featured: false },
+      });
       await this.audit.log(
         actor,
         {
@@ -474,6 +528,10 @@ export class AdminVendorsService {
       await tx.vendor.update({
         where: { id: vendorId },
         data: { status: next, suspendedAt: null, suspensionReason: null },
+      });
+      await tx.organization.updateMany({
+        where: { vendorId },
+        data: { status: next === VendorStatus.ACTIVE ? 'LIVE' : 'PAUSED', statusReason: null },
       });
       await this.audit.log(
         actor,
@@ -575,6 +633,47 @@ export class AdminVendorsService {
   }
 
   /** Lifetime GMV (paise) of each vendor, excluding cancelled sub-orders. */
+  /**
+   * Scorecard numbers for the dealer directory (SRS 3.3.1): average published rating of the
+   * dealer's products and the share of delivered orders that arrived by the expected date.
+   */
+  private async scorecardFor(
+    ids: string[],
+  ): Promise<
+    Map<string, { rating: number | null; reviews: number; onTimePercent: number | null }>
+  > {
+    if (ids.length === 0) return new Map();
+    const [ratings, delivery] = await Promise.all([
+      this.prisma.$queryRaw<Array<{ vendor_id: string; rating: number | null; reviews: number }>>`
+        SELECT p.vendor_id::text AS vendor_id, ROUND(AVG(r.rating)::numeric, 1)::float AS rating,
+               COUNT(*)::int AS reviews
+        FROM reviews r JOIN products p ON p.id = r.product_id
+        WHERE p.vendor_id::text IN (${Prisma.join(ids)}) AND r.status = 'PUBLISHED'
+        GROUP BY p.vendor_id`,
+      this.prisma.$queryRaw<Array<{ vendor_id: string; delivered: number; on_time: number }>>`
+        SELECT s.vendor_id::text AS vendor_id, COUNT(*)::int AS delivered,
+               COUNT(*) FILTER (WHERE s.expected_delivery_at IS NULL OR s.delivered_at <= s.expected_delivery_at)::int AS on_time
+        FROM sub_orders s
+        WHERE s.vendor_id::text IN (${Prisma.join(ids)}) AND s.delivered_at IS NOT NULL
+        GROUP BY s.vendor_id`,
+    ]);
+    const out = new Map<
+      string,
+      { rating: number | null; reviews: number; onTimePercent: number | null }
+    >();
+    for (const id of ids) out.set(id, { rating: null, reviews: 0, onTimePercent: null });
+    for (const row of ratings) {
+      const entry = out.get(row.vendor_id);
+      if (entry) Object.assign(entry, { rating: row.rating, reviews: row.reviews });
+    }
+    for (const row of delivery) {
+      const entry = out.get(row.vendor_id);
+      if (entry && row.delivered)
+        entry.onTimePercent = Math.round((row.on_time / row.delivered) * 100);
+    }
+    return out;
+  }
+
   private async gmvFor(ids: string[]): Promise<Map<string, number>> {
     if (ids.length === 0) return new Map();
     const rows = await this.prisma.subOrder.groupBy({

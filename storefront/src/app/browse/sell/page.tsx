@@ -1,6 +1,6 @@
-import { redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 
-/** Footer link from before the Become a vendor page existed. */
+/** Hidden: not part of the SRS storefront. The page itself stays in src/features/sell. */
 export default function Page() {
-  redirect('/sell');
+  notFound();
 }

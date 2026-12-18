@@ -1,12 +1,6 @@
-import { RequirePermission } from '@/components/AppShell';
-import { VendorsList } from '@/features/vendors/VendorsList';
+import { redirect } from 'next/navigation';
 
-export const metadata = { title: 'Vendors' };
-
+/** Old address of the partner directory. */
 export default function Page() {
-  return (
-    <RequirePermission permission="vendors:view">
-      <VendorsList />
-    </RequirePermission>
-  );
+  redirect('/organizations/partners');
 }

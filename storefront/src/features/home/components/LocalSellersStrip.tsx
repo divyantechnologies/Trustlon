@@ -34,7 +34,7 @@ export function LocalSellersStrip({ showViewAll = true }: { showViewAll?: boolea
             Good things, closer to home
           </h2>
           <p className="mt-2 text-sm text-slate-500">
-            Neighbourhood sellers within 10 km of {pincode} ·{' '}
+            Neighbourhood dealers within 10 km of {pincode} ·{' '}
             <button
               className="font-medium text-teal-600 hover:underline"
               onClick={() => setPanel('pincode')}
@@ -55,7 +55,7 @@ export function LocalSellersStrip({ showViewAll = true }: { showViewAll?: boolea
       </div>
       {failed ? (
         <p className="py-6 text-center text-sm text-slate-500">
-          We couldn’t load local sellers right now. Please try again later.
+          We couldn’t load local dealers right now. Please try again later.
         </p>
       ) : sellers === null ? (
         <div aria-hidden className="grid animate-pulse gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -65,7 +65,7 @@ export function LocalSellersStrip({ showViewAll = true }: { showViewAll?: boolea
         </div>
       ) : sellers.length === 0 ? (
         <p className="py-6 text-center text-sm text-slate-500">
-          No same-day sellers near {pincode} yet. Try another pincode.
+          No same-day dealers near {pincode} yet. Try another pincode.
         </p>
       ) : (
         <div className="grid grid-flow-col auto-cols-[90%] gap-4 overflow-x-auto pb-2 sm:auto-cols-[48%] lg:auto-cols-[calc((100%-2rem)/3)]">

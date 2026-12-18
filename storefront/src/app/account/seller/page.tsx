@@ -1,7 +1,6 @@
-import type { Metadata } from 'next';
-import { SellerDeliveryPage } from '@/features/local/SellerDeliveryPage';
+import { notFound } from 'next/navigation';
 
-export const metadata: Metadata = { title: 'Seller delivery settings' };
+/** Hidden: not part of the SRS storefront. The page itself stays in src/features/local/SellerDeliveryPage.tsx. */
 export default function Page() {
-  return <SellerDeliveryPage />;
+  notFound();
 }

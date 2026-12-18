@@ -404,6 +404,102 @@ export const primeSchema = z.object({
   coinsMultiplier: z.number().min(1).max(10).default(2),
 });
 
+/* Hyperlocal and routing rules (SRS Module 3, 3.5): how the store ranks sellers on a product
+   page, how long a dealer has to accept an order, and delivery radius and fees. */
+export const ROUTING_FALLBACKS = ['BRAND_STORE', 'ASK_CUSTOMER', 'CANCEL_REFUND'] as const;
+
+export const routingSchema = z.object({
+  /** Seller ranking weights on the product page, in percent. They must add up to 100. */
+  ranking: z
+    .object({
+      reachTime: z.number().int().min(0).max(100).default(40),
+      price: z.number().int().min(0).max(100).default(30),
+      rating: z.number().int().min(0).max(100).default(20),
+      stock: z.number().int().min(0).max(100).default(10),
+    })
+    .default({})
+    .refine((w) => w.reachTime + w.price + w.rating + w.stock === 100, {
+      message: 'Ranking weights must add up to 100%',
+    }),
+  sla: z
+    .object({
+      /** Minutes a dealer has to accept a new order. */
+      acceptMinutes: z.number().int().min(1).max(240).default(15),
+      /** Other nearby dealers to try before the fallback. */
+      maxReassignAttempts: z.number().int().min(0).max(5).default(2),
+      fallback: z.enum(ROUTING_FALLBACKS).default('BRAND_STORE'),
+    })
+    .default({}),
+  delivery: z
+    .object({
+      /** Largest hyperlocal delivery radius a dealer can set. */
+      maxRadiusKm: z.number().min(1).max(100).default(15),
+      /** Distance-based delivery fee: each slab covers distances up to `uptoKm`. */
+      feeSlabs: z
+        .array(z.object({ uptoKm: z.number().min(0.5).max(100), feeRupees: rupees(10_000) }))
+        .min(1)
+        .max(10)
+        .default([
+          { uptoKm: 3, feeRupees: 0 },
+          { uptoKm: 8, feeRupees: 49 },
+          { uptoKm: 15, feeRupees: 79 },
+        ])
+        .refine((slabs) => slabs.every((s, i) => i === 0 || s.uptoKm > slabs[i - 1].uptoKm), {
+          message: 'Each fee slab must cover a longer distance than the one before',
+        }),
+      /** Shipping fee for orders sent by courier from the Official Brand Store. */
+      brandCourierFeeRupees: rupees(10_000).default(49),
+    })
+    .default({}),
+});
+
+/* API integrations (SRS Module 3, 3.10.2). Keys and tokens are stored encrypted. */
+const integrationFields = {
+  enabled: z.boolean().default(false),
+  /** Public key, account or client ID. */
+  keyId: text(120).default(''),
+  /** Encrypted. */
+  secret: z.string().max(400).nullable().default(null),
+};
+
+export const integrationsSchema = z.object({
+  splitPayments: z
+    .object({
+      provider: z.enum(['RAZORPAY_ROUTE', 'CASHFREE']).default('RAZORPAY_ROUTE'),
+      ...integrationFields,
+    })
+    .default({}),
+  maps: z
+    .object({
+      provider: z.enum(['GOOGLE_MAPS', 'MAPMYINDIA']).default('GOOGLE_MAPS'),
+      ...integrationFields,
+    })
+    .default({}),
+  logistics: z
+    .object({
+      provider: z.enum(['SHIPROCKET', 'DELHIVERY', 'PORTER', 'DUNZO']).default('SHIPROCKET'),
+      ...integrationFields,
+    })
+    .default({}),
+  communications: z
+    .object({
+      provider: z.enum(['EXOTEL', 'TWILIO', 'GUPSHUP']).default('EXOTEL'),
+      ...integrationFields,
+    })
+    .default({}),
+});
+
+/* Admin security (panel design page 3, Settings): staff sign in with two-factor always; the
+ * IP allowlist limits where the admin panel can be used from. */
+const IP_OR_CIDR = /^(\d{1,3})(\.\d{1,3}){3}(\/(\d|[12]\d|3[0-2]))?$|^[0-9a-fA-F:]+(\/\d{1,3})?$/;
+export const securitySchema = z.object({
+  ipAllowlistEnabled: z.boolean().default(false),
+  ipAllowlist: z
+    .array(z.string().trim().regex(IP_OR_CIDR, 'Use an IP address or a range like 203.0.113.0/24'))
+    .max(50)
+    .default([]),
+});
+
 export const SETTING_SCHEMAS = {
   theme: themeSchema,
   'business-rules': businessRulesSchema,
@@ -414,6 +510,9 @@ export const SETTING_SCHEMAS = {
   rewards: rewardsSchema,
   features: featuresSchema,
   prime: primeSchema,
+  routing: routingSchema,
+  integrations: integrationsSchema,
+  security: securitySchema,
 } as const;
 
 export type SettingGroup = keyof typeof SETTING_SCHEMAS;
@@ -427,6 +526,12 @@ export const SECRET_FIELDS: Partial<Record<SettingGroup, string[][]>> = {
   payments: [
     ['gateway', 'keySecret'],
     ['gateway', 'webhookSecret'],
+  ],
+  integrations: [
+    ['splitPayments', 'secret'],
+    ['maps', 'secret'],
+    ['logistics', 'secret'],
+    ['communications', 'secret'],
   ],
 };
 

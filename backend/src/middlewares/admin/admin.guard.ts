@@ -10,6 +10,8 @@ import { JwtService } from '@nestjs/jwt';
 import { UserRole } from '@prisma/client';
 import type { Request, Response } from 'express';
 import { ACCESS_TOKEN_AUDIENCE, AccessTokenPayload, AuthUser } from '../auth/auth-user';
+import { SiteSettingsService } from '../../modules/site/site-settings.service';
+import { ipAllowed } from './ip-allowlist';
 import { PermissionsService } from './permissions.service';
 import { PERMISSION_KEY, SUPER_ADMIN_KEY } from './metadata';
 import { Permission, STAFF_ROLES } from './permissions';
@@ -24,6 +26,7 @@ export class AdminGuard implements CanActivate {
     private readonly jwt: JwtService,
     private readonly reflector: Reflector,
     private readonly permissions: PermissionsService,
+    private readonly settings: SiteSettingsService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -45,6 +48,10 @@ export class AdminGuard implements CanActivate {
     if (!STAFF_ROLES.includes(payload.role)) {
       throw new ForbiddenException('You do not have access to the admin panel');
     }
+    const security = await this.settings.get('security');
+    if (security.ipAllowlistEnabled && !ipAllowed(request.ip, security.ipAllowlist)) {
+      throw new ForbiddenException('The admin panel can’t be used from this network');
+    }
     request.user = { id: payload.sub, role: payload.role, sessionId: payload.sid, mfa: true };
     // Admin responses hold private data: never cache them.
     context.switchToHttp().getResponse<Response>().setHeader('Cache-Control', 'private, no-store');
@@ -60,7 +67,10 @@ export class AdminGuard implements CanActivate {
       PERMISSION_KEY,
       targets,
     );
-    if (required && !(await this.permissions.has(payload.role, required))) {
+    if (
+      required &&
+      !(await this.permissions.has({ id: payload.sub, role: payload.role }, required))
+    ) {
       throw new ForbiddenException('Your role does not allow this');
     }
     return true;

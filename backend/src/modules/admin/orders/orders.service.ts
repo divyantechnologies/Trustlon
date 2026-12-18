@@ -83,6 +83,11 @@ export class AdminOrdersService {
                   some: { vendor: { displayName: { contains: q, mode: 'insensitive' } } },
                 },
               },
+              {
+                subOrders: {
+                  some: { vendor: { organization: { trustlonId: q.toUpperCase() } } },
+                },
+              },
               ...(mobileDigits.length >= 6
                 ? [{ user: { mobile: { contains: mobileDigits.slice(-10) } } }]
                 : []),

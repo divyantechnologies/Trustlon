@@ -17,6 +17,7 @@ import { useAuth } from '@/features/auth/auth-provider';
 import { ApiError, apiFetch } from '@/lib/http';
 import { ago, humanize } from '@/lib/format';
 import { useApi } from '@/lib/use-api';
+import { StaffRolesDialog, useStaffGrants } from '@/features/platform/AccessPages';
 import { isValidEmail, isValidName, toMobileE164 } from '@/lib/validation';
 
 interface StaffRow {
@@ -106,6 +107,8 @@ export function StaffPage() {
   const [password, setPassword] = useState<{ title: string; value: string } | null>(null);
   const [action, setAction] = useState<Action>(null);
   const [newRole, setNewRole] = useState('');
+  const grants = useStaffGrants();
+  const [platformRoles, setPlatformRoles] = useState<StaffRow | null>(null);
 
   if (error) return <ErrorState error={error} onRetry={reload} />;
   if (!data) return <Loading />;
@@ -214,6 +217,25 @@ export function StaffPage() {
           },
           { key: 'role', header: 'Role', cell: (s) => humanize(s.role) },
           {
+            key: 'platformRoles',
+            header: 'Platform roles',
+            hideOnMobile: true,
+            cell: (s) => {
+              const roles = grants.data?.items.find((g) => g.userId === s.id)?.roles ?? [];
+              return roles.length ? (
+                <span className="flex flex-wrap gap-1">
+                  {roles.map((r) => (
+                    <Badge key={r.key} tone="navy">
+                      {r.name}
+                    </Badge>
+                  ))}
+                </span>
+              ) : (
+                <span className="text-xs text-slate-500">Default for role</span>
+              );
+            },
+          },
+          {
             key: 'panels',
             header: 'Panels',
             cell: (s) => s.panels.map(humanize).join(', '),
@@ -252,6 +274,9 @@ export function StaffPage() {
                   >
                     Role
                   </Btn>
+                  <Btn size="sm" onClick={() => setPlatformRoles(s)}>
+                    Platform roles
+                  </Btn>
                   <Btn size="sm" onClick={() => setAction({ kind: 'reset-password', staff: s })}>
                     Reset password
                   </Btn>
@@ -286,6 +311,15 @@ export function StaffPage() {
         ]}
       />
 
+      <StaffRolesDialog
+        staff={platformRoles}
+        current={grants.data?.items.find((g) => g.userId === platformRoles?.id)}
+        onClose={() => setPlatformRoles(null)}
+        onSaved={() => {
+          setPlatformRoles(null);
+          void grants.reload();
+        }}
+      />
       <Dialog open={adding} title="Add staff member" onClose={() => !saving && setAdding(false)}>
         <form className="space-y-4" onSubmit={submit} noValidate>
           <TextField

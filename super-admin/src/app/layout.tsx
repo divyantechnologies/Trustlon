@@ -8,7 +8,7 @@ import { fontsUrl, themeCss } from '@/lib/theme';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: { default: 'Trustlon Admin', template: '%s · Trustlon Admin' },
+  title: { default: 'Trustlon Super Admin', template: '%s · Trustlon Super Admin' },
   robots: { index: false, follow: false },
 };
 

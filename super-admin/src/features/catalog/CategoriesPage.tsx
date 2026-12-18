@@ -503,7 +503,7 @@ export function CategoriesPage() {
             step={0.1}
             value={form.commissionPercent}
             onChange={(commissionPercent) => setForm({ ...form, commissionPercent })}
-            hint="A vendor’s own rate (set on the vendor page) overrides this."
+            hint="A partner’s own rate (set on the partner page) overrides this."
           />
           <div className="divide-y divide-slate-100 rounded-lg border border-slate-200 px-3">
             <Toggle
@@ -572,7 +572,7 @@ export function CategoriesPage() {
         onClose={() => setAttrFor(null)}
       >
         <p className="mb-3 text-sm text-slate-600">
-          Vendors fill these in when they list a product in this category. Manage the list in
+          Partners fill these in when they list a product in this category. Manage the list in
           Catalog › Attributes.
         </p>
         <ul className="max-h-80 space-y-2 overflow-y-auto">

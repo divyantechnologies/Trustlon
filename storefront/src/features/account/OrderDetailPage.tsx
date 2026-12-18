@@ -207,7 +207,7 @@ function SubOrderPanel({
             )}
             {actions.canCancel && (
               <p className="text-xs text-slate-500">
-                You can cancel this item until the seller ships it.
+                You can cancel this item until the dealer ships it.
               </p>
             )}
           </div>

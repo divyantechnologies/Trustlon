@@ -92,7 +92,7 @@ function PasswordLoginForm() {
   return (
     <form noValidate onSubmit={submit} className="space-y-5">
       {error && <Alert>{error.message}</Alert>}
-      <IdentifierField form={form} />
+      <IdentifierField form={form} allowTrustlonId />
       <PasswordField
         label={t.fields.password}
         autoComplete="current-password"

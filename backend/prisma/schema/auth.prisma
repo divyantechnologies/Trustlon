@@ -112,6 +112,7 @@ model User {
   accountDeletion        AccountDeletion?
   staffMfa               StaffMfa?
   storeFollows           StoreFollow[]
+  memberships            Membership[]
 
   @@map("users")
 }

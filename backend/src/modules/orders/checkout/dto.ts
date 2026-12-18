@@ -1,5 +1,4 @@
 import { Type } from 'class-transformer';
-import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   IsArray,
@@ -15,7 +14,9 @@ import {
 import type {
   CheckoutPayment,
   DeliveryMethod,
-} from '../../../../../shared/types/checkout';export class DeliveryDto {
+} from '../../../../../shared/types/checkout';
+
+export class DeliveryDto {
   @IsUUID() vendorId: string;
   @IsIn(['standard', 'express', 'same-day']) method: DeliveryMethod;
 }

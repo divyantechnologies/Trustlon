@@ -130,7 +130,7 @@ export function PaymentsSettings() {
               />
             </div>
             <NumberInput
-              label="Gateway fee charged to vendors"
+              label="Gateway fee charged to partners"
               unit="% of order value"
               value={d.paymentFeePercent}
               onChange={(v) => set((x) => ({ ...x, paymentFeePercent: v ?? 0 }))}

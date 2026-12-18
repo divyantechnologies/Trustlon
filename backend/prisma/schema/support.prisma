@@ -16,6 +16,13 @@ enum TicketStatus {
   CLOSED
 }
 
+enum TicketChannel {
+  APP
+  WHATSAPP
+  EMAIL
+  PHONE
+}
+
 enum TicketAuthor {
   CUSTOMER
   AGENT
@@ -31,6 +38,14 @@ model SupportTicket {
   subject       String         @db.VarChar(120)
   orderId       String?        @map("order_id") @db.Uuid
   status        TicketStatus   @default(OPEN)
+  /// Where the customer reached us. Agents log WhatsApp, email and phone requests themselves.
+  channel       TicketChannel  @default(APP)
+  assigneeId    String?        @map("assignee_id") @db.Uuid
+  assigneeName  String?        @map("assignee_name") @db.VarChar(100)
+  /// BRAND or PLATFORM, when support handed the ticket up.
+  escalatedTo   String?        @map("escalated_to") @db.VarChar(10)
+  escalationNote String?       @map("escalation_note") @db.VarChar(500)
+  escalatedAt   DateTime?      @map("escalated_at")
   lastMessageAt DateTime       @default(now()) @map("last_message_at")
   resolvedAt    DateTime?      @map("resolved_at")
   closedAt      DateTime?      @map("closed_at")
@@ -44,6 +59,8 @@ model SupportTicket {
 
   @@index([userId, lastMessageAt])
   @@index([status, lastMessageAt])
+  @@index([assigneeId, status])
+  @@index([channel, status])
   @@map("support_tickets")
 }
 

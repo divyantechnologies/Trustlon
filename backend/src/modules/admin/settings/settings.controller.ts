@@ -151,6 +151,19 @@ const GROUP_INFO: Record<SettingGroup, { label: string; description: string }> =
     label: 'Trustlon Prime',
     description: 'Membership price, benefits, free-delivery threshold',
   },
+  routing: {
+    label: 'Hyperlocal and routing rules',
+    description:
+      'Seller ranking weights, dealer acceptance time and fallback, delivery radius and fees',
+  },
+  integrations: {
+    label: 'API integrations',
+    description: 'Split payments, maps, logistics and call masking providers and their keys',
+  },
+  security: {
+    label: 'MFA and IP allowlist',
+    description: 'Two-factor sign-in for all staff, and the networks the admin panel works from',
+  },
 };
 
 const LOGO_MAX_BYTES = 1024 * 1024;
@@ -373,13 +386,13 @@ export class AdminSettingsController {
   }
 
   private async assertView(user: AuthUser, group: SettingGroup) {
-    await this.permissions.assert(user.role, this.viewPermission(group));
+    await this.permissions.assert(user, this.viewPermission(group));
   }
 
   private async canEdit(user: AuthUser, group: SettingGroup): Promise<boolean> {
     if (user.role === UserRole.SUPER_ADMIN) return true;
     if (SUPER_ADMIN_SETTING_GROUPS.includes(group)) return false;
-    return this.permissions.has(user.role, group === 'prime' ? 'marketing:edit' : 'settings:edit');
+    return this.permissions.has(user, group === 'prime' ? 'marketing:edit' : 'settings:edit');
   }
 
   private async assertEdit(user: AuthUser, group: SettingGroup) {

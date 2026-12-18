@@ -90,7 +90,7 @@ export function OrdersList() {
         <SearchInput
           value={f.q}
           onChange={(q) => setF({ q, page: '1' })}
-          placeholder="Order no., sub-order no., mobile, AWB or vendor"
+          placeholder="Order no., sub-order no., mobile, AWB or partner"
         />
         <div className="grid grid-cols-2 gap-2 sm:flex">
           <FilterSelect
@@ -173,7 +173,7 @@ export function OrdersList() {
               },
               {
                 key: 'vendors',
-                header: 'Vendor',
+                header: 'Partner',
                 cell: (o) => o.vendors.map((v) => v.displayName).join(', '),
                 hideOnMobile: true,
               },

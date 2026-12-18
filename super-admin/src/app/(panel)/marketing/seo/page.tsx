@@ -1,12 +1,6 @@
-import { RequirePermission } from '@/components/AppShell';
-import { SeoPage } from '@/features/marketing/SeoPage';
+import { notFound } from 'next/navigation';
 
-export const metadata = { title: 'SEO' };
-
+/** Hidden: not part of the SRS Super Admin panel. The page itself stays in src/features/marketing/SeoPage. */
 export default function Page() {
-  return (
-    <RequirePermission permission="marketing:view">
-      <SeoPage />
-    </RequirePermission>
-  );
+  notFound();
 }

@@ -47,7 +47,7 @@ function CopyButton({ text, label = 'Copy' }: { text: string; label?: string }) 
 
 function ReferralCard({ summary, origin }: { summary: AffiliateSummary; origin: string }) {
   const link = `${origin}${summary.referral.path}`;
-  const message = `Join me on Trustlon for escrow-protected shopping from verified sellers: ${link}`;
+  const message = `Join me on Trustlon for escrow-protected shopping from verified dealers: ${link}`;
   return (
     <Panel title="Invite friends">
       <p className="text-sm text-slate-600">

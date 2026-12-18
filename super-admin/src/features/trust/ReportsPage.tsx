@@ -43,11 +43,11 @@ const ACTIONS: Record<
 > = {
   PRODUCT: [
     { value: 'delist_product', label: 'Delist the product', detail: 'Hidden from the store' },
-    { value: 'warn_vendor', label: 'Warn the vendor', detail: 'Note on the vendor' },
+    { value: 'warn_vendor', label: 'Warn the partner', detail: 'Note on the partner' },
     {
       value: 'open_suspension_review',
       label: 'Open a suspension review',
-      detail: 'Vendor under review',
+      detail: 'Partner under review',
     },
     { value: 'dismiss', label: 'Dismiss', detail: 'Nothing wrong' },
   ],
@@ -57,7 +57,7 @@ const ACTIONS: Record<
     { value: 'dismiss', label: 'Dismiss' },
   ],
   VENDOR: [
-    { value: 'warn_vendor', label: 'Warn the vendor' },
+    { value: 'warn_vendor', label: 'Warn the partner' },
     { value: 'open_suspension_review', label: 'Open a suspension review' },
     { value: 'dismiss', label: 'Dismiss' },
   ],
@@ -135,8 +135,8 @@ export function ReportsPage() {
   return (
     <div>
       <PageHeader
-        title="Reports"
-        description="What customers, vendors and automatic checks have reported. Every decision is saved with your note."
+        title="Counterfeit reports"
+        description="What customers, partners and automatic checks have reported. Every decision is saved with your note."
       />
       <Tabs
         label="Report status"
@@ -157,7 +157,7 @@ export function ReportsPage() {
           options={[
             { value: 'PRODUCT', label: 'Listings' },
             { value: 'REVIEW', label: 'Reviews' },
-            { value: 'VENDOR', label: 'Vendors' },
+            { value: 'VENDOR', label: 'Partners' },
           ]}
         />
       </Toolbar>

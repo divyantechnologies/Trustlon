@@ -23,7 +23,7 @@ const STEPS: Array<{ icon: IconName; title: string; text: string }> = [
   {
     icon: 'return',
     title: 'Get your refund',
-    text: 'Refunds start once the seller checks the items.',
+    text: 'Refunds start once the dealer checks the items.',
   },
 ];
 

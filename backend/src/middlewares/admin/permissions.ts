@@ -13,10 +13,13 @@ export const ADMIN_MODULES = [
   'settings',
   'staff',
   'audit',
+  'finance',
+  'compliance',
+  'billing',
 ] as const;
 export type AdminModule = (typeof ADMIN_MODULES)[number];
 
-export const ADMIN_ACTIONS = ['view', 'create', 'edit', 'approve', 'export'] as const;
+export const ADMIN_ACTIONS = ['view', 'create', 'edit', 'delete', 'approve', 'export'] as const;
 export type AdminAction = (typeof ADMIN_ACTIONS)[number];
 
 export type Permission = `${AdminModule}:${AdminAction}`;
@@ -24,16 +27,28 @@ export type Permission = `${AdminModule}:${AdminAction}`;
 /** Which actions make sense for each module; the role editor shows only these. */
 export const MODULE_ACTIONS: Record<AdminModule, AdminAction[]> = {
   dashboard: ['view'],
-  vendors: ['view', 'edit', 'approve', 'export'],
-  catalog: ['view', 'create', 'edit'],
+  /** Organizations: brands, partners, applications and KYC. */
+  vendors: ['view', 'create', 'edit', 'approve', 'export'],
+  /** Catalog governance. */
+  catalog: ['view', 'create', 'edit', 'delete'],
+  /** Listing moderation. */
   products: ['view', 'edit', 'approve', 'export'],
+  /** Commerce monitor. */
   orders: ['view', 'edit', 'approve', 'export'],
+  /** Customers, support and disputes. */
   customers: ['view', 'edit', 'approve', 'export'],
-  marketing: ['view', 'create', 'edit'],
-  trust: ['view', 'approve'],
+  /** Growth and marketing. */
+  marketing: ['view', 'create', 'edit', 'delete'],
+  /** Trust and authenticity. */
+  trust: ['view', 'edit', 'approve'],
   settings: ['view', 'edit'],
-  staff: ['view', 'create', 'edit'],
+  staff: ['view', 'create', 'edit', 'delete'],
   audit: ['view', 'export'],
+  finance: ['view', 'edit', 'approve', 'export'],
+  /** Tax and compliance: grievances, DPDP requests, tax registers. */
+  compliance: ['view', 'edit', 'approve', 'export'],
+  /** Plans and billing. */
+  billing: ['view', 'create', 'edit'],
 };
 
 export const ALL_PERMISSIONS: Permission[] = ADMIN_MODULES.flatMap((module) =>
@@ -93,6 +108,7 @@ export const DEFAULT_PERMISSIONS: Record<UserRole, Permission[]> = {
     ...p('customers', 'view', 'export'),
     ...p('settings', 'view'),
     ...p('audit', 'view'),
+    ...p('finance', 'view', 'export'),
   ],
   SUPPORT: [...p('orders', 'view', 'edit'), ...p('customers', 'view', 'edit')],
   LOGISTICS: [...p('orders', 'view', 'edit')],
@@ -104,4 +120,10 @@ export const DEFAULT_PERMISSIONS: Record<UserRole, Permission[]> = {
 };
 
 /** Settings groups only Super Admin may change (5.9: business rules BR-01 to BR-14; keys). */
-export const SUPER_ADMIN_SETTING_GROUPS = ['business-rules', 'payments', 'tax'];
+export const SUPER_ADMIN_SETTING_GROUPS = [
+  'business-rules',
+  'payments',
+  'tax',
+  'integrations',
+  'security',
+];

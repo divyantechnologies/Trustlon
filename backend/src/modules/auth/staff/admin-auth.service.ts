@@ -68,7 +68,7 @@ export class AdminAuthService {
       throw new UnauthorizedException(INVALID);
     if (user.status !== UserStatus.ACTIVE)
       throw new ForbiddenException('This account is blocked. Ask a Super Admin.');
-    if (!(await this.canUseAdmin(user.role))) {
+    if (!(await this.canUseAdmin(user))) {
       throw new ForbiddenException('This account does not have access to the admin panel');
     }
     await this.audit.log(
@@ -227,7 +227,7 @@ export class AdminAuthService {
     const mfa = await this.prisma.staffMfa.findUnique({ where: { userId } });
     return {
       user: toStaffUser(user),
-      permissions: await this.permissions.forRole(user.role),
+      permissions: await this.permissions.forUser(user),
       twoFactor: {
         enabled: Boolean(mfa?.confirmedAt),
         recoveryCodesLeft: mfa?.recoveryCodes.length ?? 0,
@@ -289,9 +289,10 @@ export class AdminAuthService {
     return { recoveryCodes: codes };
   }
 
-  private async canUseAdmin(role: UserRole): Promise<boolean> {
+  private async canUseAdmin(user: { id: string; role: UserRole }): Promise<boolean> {
+    const role = user.role;
     if (!STAFF_ROLES.includes(role)) return false;
-    return (await this.permissions.forRole(role)).length > 0;
+    return (await this.permissions.forUser(user)).length > 0;
   }
 
   private async challenge(user: User) {
@@ -324,7 +325,7 @@ export class AdminAuthService {
       !user ||
       user.status !== UserStatus.ACTIVE ||
       user.deletedAt ||
-      !(await this.canUseAdmin(user.role))
+      !(await this.canUseAdmin(user))
     ) {
       throw new UnauthorizedException('Please start signing in again');
     }

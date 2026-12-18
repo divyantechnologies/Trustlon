@@ -61,7 +61,12 @@ export function ago(value: string | Date | null | undefined): string {
 
 /** "PENDING_APPROVAL" → "Pending approval". */
 export const humanize = (value: string | null | undefined) =>
-  value ? value.charAt(0) + value.slice(1).toLowerCase().replace(/_/g, ' ') : '—';
+  value
+    ? (value.charAt(0) + value.slice(1).toLowerCase().replace(/_/g, ' '))
+        // Vendors are partner organizations in the panel design.
+        .replace(/\bvendor/g, 'partner')
+        .replace(/\bVendor/g, 'Partner')
+    : '—';
 
 /** Today's date in India as YYYY-MM-DD. */
 export const todayIst = () => new Date(Date.now() + 330 * 60_000).toISOString().slice(0, 10);

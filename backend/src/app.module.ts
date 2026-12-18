@@ -15,6 +15,7 @@ import { AddressesModule } from './modules/users/addresses/addresses.module';
 import { AffiliateModule } from './modules/partners/affiliate/affiliate.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { B2bModule } from './modules/partners/b2b/b2b.module';
+import { AuthenticityModule } from './modules/catalog/authenticity/authenticity.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
 import { HomeModule } from './modules/catalog/home/home.module';
 import { LocationModule } from './modules/hyperlocal/location/location.module';
@@ -56,6 +57,7 @@ import { CheckoutModule } from './modules/orders/checkout/checkout.module';
     AuthModule,
     LocationModule,
     CatalogModule,
+    AuthenticityModule,
     StoresModule,
     ShoppingModule,
     CheckoutModule,

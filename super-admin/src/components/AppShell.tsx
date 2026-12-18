@@ -7,99 +7,49 @@ import { focusRing } from '@/design-system';
 import { cn } from '@/design-system/utils/cn';
 import { useAuth } from '@/features/auth/auth-provider';
 import type { Permission } from '@/features/auth/api';
+import { apiFetch } from '@/lib/http';
 import { humanize } from '@/lib/format';
 import { BrandLogo } from './BrandLogo';
-import { Loading } from './ui';
+import { NAV } from './nav';
+import { NavIcon } from './NavIcon';
+import { Loading, useToast } from './ui';
 
-interface NavItem {
-  label: string;
-  href: string;
-  permission: Permission;
+/** The nav address a page belongs to: the longest matching item (partner pages count as partners). */
+function activeHref(pathname: string): string {
+  if (pathname.startsWith('/vendors')) return '/organizations/partners';
+  let best = '';
+  for (const section of NAV)
+    for (const item of section.items) {
+      const match =
+        item.href === '/'
+          ? pathname === '/'
+          : pathname === item.href || pathname.startsWith(`${item.href}/`);
+      if (match && item.href.length > best.length) best = item.href;
+    }
+  return best;
 }
 
-/** The admin panel's sections (spec 0 site map, Admin rows). */
-export const NAV: Array<{ group: string; items: NavItem[] }> = [
-  { group: '', items: [{ label: 'Dashboard', href: '/', permission: 'dashboard:view' }] },
-  {
-    group: 'Vendors',
-    items: [
-      { label: 'All vendors', href: '/vendors', permission: 'vendors:view' },
-      { label: 'KYC queue', href: '/vendors/kyc', permission: 'vendors:view' },
-    ],
-  },
-  {
-    group: 'Catalog',
-    items: [
-      { label: 'Product moderation', href: '/catalog/products', permission: 'products:view' },
-      { label: 'Categories', href: '/catalog/categories', permission: 'catalog:view' },
-      { label: 'Attributes', href: '/catalog/attributes', permission: 'catalog:view' },
-      { label: 'HSN and GST', href: '/catalog/hsn', permission: 'catalog:view' },
-    ],
-  },
-  {
-    group: 'Sales',
-    items: [
-      { label: 'Orders', href: '/orders', permission: 'orders:view' },
-      { label: 'Customers', href: '/customers', permission: 'customers:view' },
-    ],
-  },
-  {
-    group: 'Marketing',
-    items: [
-      { label: 'Banners and home page', href: '/marketing/banners', permission: 'marketing:view' },
-      { label: 'Coupons', href: '/marketing/coupons', permission: 'marketing:view' },
-      { label: 'Trustlon Prime', href: '/marketing/prime', permission: 'marketing:view' },
-      { label: 'SEO', href: '/marketing/seo', permission: 'marketing:view' },
-      { label: 'Pages', href: '/marketing/pages', permission: 'marketing:view' },
-    ],
-  },
-  {
-    group: 'Trust and safety',
-    items: [
-      { label: 'Review moderation', href: '/trust/reviews', permission: 'trust:view' },
-      { label: 'Reports', href: '/trust/reports', permission: 'trust:view' },
-    ],
-  },
-  {
-    group: 'Platform',
-    items: [
-      { label: 'Settings', href: '/settings', permission: 'settings:view' },
-      { label: 'Staff', href: '/staff', permission: 'staff:view' },
-      { label: 'Roles', href: '/staff/roles', permission: 'staff:view' },
-      { label: 'Audit log', href: '/audit-log', permission: 'audit:view' },
-    ],
-  },
-];
-
-function isActive(pathname: string, href: string) {
-  if (href === '/') return pathname === '/';
-  if (href === '/vendors')
-    return (
-      pathname === '/vendors' ||
-      (pathname.startsWith('/vendors/') && !pathname.startsWith('/vendors/kyc'))
-    );
-  if (href === '/staff') return pathname === '/staff';
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
-
+/** Full sidebar: every group with its icon and the names of its pages. */
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const { can } = useAuth();
+  const current = activeHref(pathname);
   return (
-    <nav aria-label="Admin sections" className="space-y-5 px-3 py-4">
+    <nav aria-label="Super Admin sections" className="space-y-4 px-3 py-4">
       {NAV.map((section) => {
         const items = section.items.filter((item) => can(item.permission));
         if (!items.length) return null;
         return (
-          <div key={section.group || 'home'}>
+          <div key={section.group || 'home'} id={groupId(section.group)}>
             {section.group && (
-              <p className="mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-white/50">
-                {section.group}
+              <p className="mb-1 flex items-center gap-2.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-white/50">
+                <NavIcon name={section.icon} className="h-4 w-4 shrink-0" />
+                <span className="truncate">{section.group}</span>
               </p>
             )}
             <ul className="space-y-0.5">
               {items.map((item) => {
-                const active = isActive(pathname, item.href);
+                const active = item.href === current;
                 return (
                   <li key={item.href}>
                     <Link
@@ -107,14 +57,23 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                       onClick={onNavigate}
                       aria-current={active ? 'page' : undefined}
                       className={cn(
-                        'flex h-9 items-center rounded-lg px-3 text-sm transition',
+                        'flex min-h-9 items-center gap-2.5 rounded-lg py-1.5 pe-3 text-sm transition',
+                        section.group ? 'ps-9' : 'ps-3',
                         'focus:outline-none focus-visible:ring-2 focus-visible:ring-logo-accent',
                         active
                           ? 'bg-white/15 font-semibold text-white'
                           : 'text-white/75 hover:bg-white/10 hover:text-white',
                       )}
                     >
-                      {item.label}
+                      {!section.group && (
+                        <NavIcon name={section.icon} className="-ms-0.5 h-5 w-5 shrink-0" />
+                      )}
+                      <span className="min-w-0 flex-1">{item.label}</span>
+                      {item.soon && (
+                        <span className="shrink-0 rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-medium text-white/60">
+                          Soon
+                        </span>
+                      )}
                     </Link>
                   </li>
                 );
@@ -127,12 +86,124 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
+const groupId = (group: string) => `nav-${group.toLowerCase().replace(/[^a-z]+/g, '-') || 'home'}`;
+
+/** Compact sidebar: one icon per group. Choosing one opens the full sidebar at that group. */
+function IconRail({ onOpen }: { onOpen: (group: string) => void }) {
+  const pathname = usePathname();
+  const { can } = useAuth();
+  const current = activeHref(pathname);
+  return (
+    <nav aria-label="Super Admin sections" className="flex flex-col items-center gap-1 py-4">
+      {NAV.map((section) => {
+        const items = section.items.filter((item) => can(item.permission));
+        if (!items.length) return null;
+        const active = items.some((item) => item.href === current);
+        const label = section.group || items[0].label;
+        const className = cn(
+          'flex h-10 w-10 items-center justify-center rounded-lg transition',
+          'focus:outline-none focus-visible:ring-2 focus-visible:ring-logo-accent',
+          active ? 'bg-white/15 text-white' : 'text-white/70 hover:bg-white/10 hover:text-white',
+        );
+        return section.group ? (
+          <button
+            key={section.group}
+            type="button"
+            title={label}
+            aria-label={label}
+            aria-current={active ? 'true' : undefined}
+            onClick={() => onOpen(section.group)}
+            className={className}
+          >
+            <NavIcon name={section.icon} />
+          </button>
+        ) : (
+          <Link
+            key="home"
+            href={items[0].href}
+            title={label}
+            aria-label={label}
+            aria-current={active ? 'page' : undefined}
+            className={className}
+          >
+            <NavIcon name={section.icon} />
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+/** Header search: jump to an organization by its Trustlon ID. */
+function TrustlonIdLookup() {
+  const router = useRouter();
+  const notify = useToast();
+  const [value, setValue] = useState('');
+  const [busy, setBusy] = useState(false);
+  return (
+    <form
+      role="search"
+      className="hidden md:block"
+      onSubmit={async (event) => {
+        event.preventDefault();
+        const id = value.replace(/[\s-]/g, '').toUpperCase();
+        if (!id) return;
+        setBusy(true);
+        try {
+          const org = await apiFetch<{ id: string }>(
+            `/admin/organizations/lookup?trustlonId=${encodeURIComponent(id)}`,
+          );
+          setValue('');
+          router.push(`/organizations/${org.id}`);
+        } catch (error) {
+          notify(error instanceof Error ? error.message : 'Not found', 'error');
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <label className="sr-only" htmlFor="trustlon-id-lookup">
+        Find by Trustlon ID
+      </label>
+      <input
+        id="trustlon-id-lookup"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        placeholder="Find by Trustlon ID"
+        maxLength={14}
+        autoComplete="off"
+        disabled={busy}
+        className={cn(
+          'h-9 w-48 rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-navy placeholder:text-slate-400',
+          focusRing,
+        )}
+      />
+    </form>
+  );
+}
+
 /** Frame for every signed-in page: sidebar (drawer on phones), top bar and the page. */
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const { status, profile, logout } = useAuth();
+  const { status, profile, logout, can } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  // Desktop sidebar: full on the overview, icons only once a section is open (hover to peek).
+  const [pinned, setPinned] = useState(true);
+  const [peek, setPeek] = useState(false);
+  const wide = pinned || peek;
+
+  useEffect(() => {
+    setPinned(pathname === '/');
+    setPeek(false);
+  }, [pathname]);
+
+  const openGroup = (group: string) => {
+    setPinned(true);
+    requestAnimationFrame(() =>
+      document.getElementById(groupId(group))?.scrollIntoView({ block: 'start' }),
+    );
+  };
 
   useEffect(() => {
     if (status === 'guest')
@@ -161,22 +232,54 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const storefront = process.env.NEXT_PUBLIC_STOREFRONT_URL || 'http://localhost:3000';
 
   return (
-    <div className="min-h-dvh bg-cream lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+    <div className="min-h-dvh bg-cream">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-[70] focus:rounded-lg focus:bg-white focus:px-3 focus:py-2"
       >
         Skip to content
       </a>
-      {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh overflow-y-auto bg-navy lg:block">
-        <div className="flex h-14 items-center gap-2 border-b border-white/10 px-5">
-          <BrandLogo inverted />
-          <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-white">
-            Admin
-          </span>
+      {/* Desktop sidebar: full width, or an icon rail that opens on hover */}
+      <aside
+        onMouseEnter={() => !pinned && setPeek(true)}
+        onMouseLeave={() => setPeek(false)}
+        className={cn(
+          'fixed inset-y-0 start-0 z-40 hidden flex-col bg-navy transition-[width] duration-200 lg:flex',
+          wide ? 'w-64' : 'w-16',
+          peek && !pinned && 'shadow-2xl',
+        )}
+      >
+        <div
+          className={cn(
+            'flex h-14 shrink-0 items-center border-b border-white/10',
+            wide ? 'justify-between gap-2 px-4' : 'justify-center',
+          )}
+        >
+          {wide && (
+            <span className="flex min-w-0 items-center gap-2">
+              <BrandLogo inverted />
+              <span className="whitespace-nowrap rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-white">
+                Super Admin
+              </span>
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setPinned(!pinned);
+              setPeek(false);
+            }}
+            aria-label={pinned ? 'Show icons only' : 'Show full menu'}
+            title={pinned ? 'Show icons only' : 'Show full menu'}
+            aria-expanded={pinned}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-white/80 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-logo-accent"
+          >
+            <NavIcon name={pinned ? 'collapse' : wide ? 'expand' : 'menu'} />
+          </button>
         </div>
-        <Sidebar />
+        <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
+          {wide ? <Sidebar /> : <IconRail onOpen={openGroup} />}
+        </div>
       </aside>
 
       {/* Phone and tablet drawer */}
@@ -210,7 +313,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      <div className="min-w-0">
+      <div
+        className={cn(
+          'min-w-0 transition-[padding] duration-200',
+          pinned ? 'lg:ps-64' : 'lg:ps-16',
+        )}
+      >
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6">
           <div className="flex min-w-0 items-center gap-2">
             <button
@@ -239,6 +347,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
           <div className="flex items-center gap-1 text-sm sm:gap-2">
+            {can('vendors:view') && <TrustlonIdLookup />}
             <a
               href={storefront}
               target="_blank"
@@ -294,7 +403,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 /** Shown in place of a page the signed-in role can't open, with links to what it can. */
 export function Forbidden() {
   const { can } = useAuth();
-  const allowed = NAV.flatMap((s) => s.items).filter((item) => can(item.permission));
+  const allowed = NAV.flatMap((s) => s.items).filter((item) => !item.soon && can(item.permission));
   return (
     <div className="rounded-lg border border-slate-200 bg-white p-8 text-center">
       <h1 className="text-lg font-semibold text-navy">This page isn’t part of your role</h1>

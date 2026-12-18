@@ -356,10 +356,6 @@ export function NewTicket() {
               Track refunds in{' '}
               <Link href="/account/returns" className="text-teal-600 hover:underline">
                 Returns
-              </Link>{' '}
-              and{' '}
-              <Link href="/account/wallet" className="text-teal-600 hover:underline">
-                Wallet
               </Link>
               .
             </li>
@@ -516,7 +512,7 @@ export function TicketThread() {
           {ticket.messages.map((message) =>
             message.authorType === 'SYSTEM' ? (
               <li key={message.id} className="text-center text-xs text-slate-500">
-                {message.body} · {formatDateTime(message.createdAt)}
+                <SystemText body={message.body} /> · {formatDateTime(message.createdAt)}
               </li>
             ) : (
               <li
@@ -620,5 +616,19 @@ export function TicketThread() {
         </Alert>
       )}
     </div>
+  );
+}
+
+/** System notes in the thread; the satisfaction survey link opens the rating page. */
+function SystemText({ body }: { body: string }) {
+  const match = /https?:\/\/\S+(\/feedback\/[A-Za-z0-9_-]+)/.exec(body);
+  if (!match) return <>{body}</>;
+  return (
+    <>
+      {body.slice(0, match.index).trim()}{' '}
+      <Link href={match[1]} className="font-semibold text-teal-700 underline">
+        Rate this conversation
+      </Link>
+    </>
   );
 }

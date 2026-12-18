@@ -39,6 +39,11 @@ export class VendorListQuery extends AdminListQuery {
   @IsOptional()
   @IsIn(['newest', 'name', 'trust', 'gmv'])
   sort?: 'newest' | 'name' | 'trust' | 'gmv';
+
+  /** Organization type: the brand itself or a partner (dealer) that sells it. */
+  @IsOptional()
+  @IsIn(['brand', 'partner'])
+  type?: 'brand' | 'partner';
 }
 
 export class KycQueueQuery {

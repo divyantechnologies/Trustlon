@@ -1,0 +1,244 @@
+/// Platform operations that the Super Admin monitors (panel design page 3): B2B purchase orders
+/// between brands and partners, serialized units and their scans, recalls, gateway settlements
+/// and the platform's own invoices to brands and partners.
+
+enum PurchaseOrderStatus {
+  PLACED
+  ACCEPTED
+  DISPATCHED
+  RECEIVED
+  CANCELLED
+}
+
+/// A partner buying stock from a brand (Brand Admin and Partner Portal raise these).
+model PurchaseOrder {
+  id           String              @id @default(uuid()) @db.Uuid
+  poNumber     String              @unique @map("po_number") @db.VarChar(24)
+  brandId      String              @map("brand_id") @db.Uuid
+  partnerId    String              @map("partner_id") @db.Uuid
+  status       PurchaseOrderStatus @default(PLACED)
+  totalPaise   Int                 @map("total_paise")
+  units        Int
+  expectedOn   DateTime?           @map("expected_on") @db.Date
+  note         String?             @db.VarChar(500)
+  cancelReason String?             @map("cancel_reason") @db.VarChar(300)
+  acceptedAt   DateTime?           @map("accepted_at")
+  dispatchedAt DateTime?           @map("dispatched_at")
+  receivedAt   DateTime?           @map("received_at")
+  cancelledAt  DateTime?           @map("cancelled_at")
+  createdAt    DateTime            @default(now()) @map("created_at")
+  updatedAt    DateTime            @updatedAt @map("updated_at")
+
+  brand   Organization        @relation("PurchaseOrderBrand", fields: [brandId], references: [id], onDelete: Restrict)
+  partner Organization        @relation("PurchaseOrderPartner", fields: [partnerId], references: [id], onDelete: Restrict)
+  items   PurchaseOrderItem[]
+
+  @@index([status, createdAt])
+  @@index([brandId, createdAt])
+  @@index([partnerId, createdAt])
+  @@map("purchase_orders")
+}
+
+model PurchaseOrderItem {
+  id               String  @id @default(uuid()) @db.Uuid
+  purchaseOrderId  String  @map("purchase_order_id") @db.Uuid
+  /// The catalog product, when it still exists; name and SKU are kept as ordered.
+  productId        String? @map("product_id") @db.Uuid
+  name             String  @db.VarChar(200)
+  sku              String? @db.VarChar(64)
+  quantity         Int
+  receivedQuantity Int     @default(0) @map("received_quantity")
+  unitPricePaise   Int     @map("unit_price_paise")
+
+  purchaseOrder PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+
+  @@index([purchaseOrderId])
+  @@map("purchase_order_items")
+}
+
+/// One physical unit with its printed code (QR or NFC), issued by a brand.
+model SerializedUnit {
+  id               String    @id @default(uuid()) @db.Uuid
+  code             String    @unique @db.VarChar(64)
+  organizationId   String    @map("organization_id") @db.Uuid
+  productId        String?   @map("product_id") @db.Uuid
+  productName      String?   @map("product_name") @db.VarChar(200)
+  batch            String?   @db.VarChar(60)
+  /// Fingerprint of the brand key that signed the code.
+  keyFingerprint   String?   @map("key_fingerprint") @db.VarChar(64)
+  labelVendorId    String?   @map("label_vendor_id") @db.Uuid
+  issuedAt         DateTime  @default(now()) @map("issued_at")
+  firstScannedAt   DateTime? @map("first_scanned_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, issuedAt])
+  @@index([productId, batch])
+  @@map("serialized_units")
+}
+
+enum ScanResult {
+  GENUINE
+  UNKNOWN_CODE
+  DUPLICATE
+  RECALLED
+  REVOKED_KEY
+}
+
+/// A customer scanning a product code to check it is genuine.
+model ProductScan {
+  id             String     @id @default(uuid()) @db.Uuid
+  code           String     @db.VarChar(64)
+  organizationId String?    @map("organization_id") @db.Uuid
+  productId      String?    @map("product_id") @db.Uuid
+  result         ScanResult
+  pincode        String?    @db.VarChar(6)
+  city           String?    @db.VarChar(80)
+  state          String?    @db.VarChar(60)
+  latitude       Float?
+  longitude      Float?
+  /// Hash of the device, to tell one shopper scanning twice from many people.
+  deviceHash     String?    @map("device_hash") @db.VarChar(64)
+  userId         String?    @map("user_id") @db.Uuid
+  scannedAt      DateTime   @default(now()) @map("scanned_at")
+
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+
+  @@index([scannedAt])
+  @@index([code, scannedAt])
+  @@index([organizationId, scannedAt])
+  @@map("product_scans")
+}
+
+enum ScanAlertReason {
+  MANY_SCANS
+  MANY_CITIES
+  UNKNOWN_CODE
+  RECALLED_UNIT
+  REVOKED_KEY
+}
+
+enum ScanAlertStatus {
+  OPEN
+  INVESTIGATING
+  CLOSED
+}
+
+/// A code that looks copied or fake, raised automatically from scans.
+model ScanAlert {
+  id             String          @id @default(uuid()) @db.Uuid
+  code           String          @db.VarChar(64)
+  reason         ScanAlertReason
+  organizationId String?         @map("organization_id") @db.Uuid
+  productId      String?         @map("product_id") @db.Uuid
+  scanCount      Int             @default(1) @map("scan_count")
+  cityCount      Int             @default(1) @map("city_count")
+  cities         String[]        @default([])
+  firstScanAt    DateTime        @map("first_scan_at")
+  lastScanAt     DateTime        @map("last_scan_at")
+  status         ScanAlertStatus @default(OPEN)
+  note           String?         @db.VarChar(500)
+  handledById    String?         @map("handled_by_id") @db.Uuid
+  handledAt      DateTime?       @map("handled_at")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+
+  @@unique([code, reason])
+  @@index([status, lastScanAt])
+  @@map("scan_alerts")
+}
+
+enum RecallSeverity {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum RecallStatus {
+  ACTIVE
+  CLOSED
+}
+
+/// A brand recalling a product (or one batch of it).
+model Recall {
+  id             String         @id @default(uuid()) @db.Uuid
+  recallNumber   String         @unique @map("recall_number") @db.VarChar(24)
+  organizationId String         @map("organization_id") @db.Uuid
+  productId      String?        @map("product_id") @db.Uuid
+  productName    String?        @map("product_name") @db.VarChar(200)
+  batch          String?        @db.VarChar(60)
+  title          String         @db.VarChar(160)
+  reason         String         @db.VarChar(1000)
+  severity       RecallSeverity @default(MEDIUM)
+  status         RecallStatus   @default(ACTIVE)
+  /// Stops sales of the product on the storefront while the recall is active.
+  stopSales      Boolean        @default(true) @map("stop_sales")
+  /// Set when the recall took the product off sale, so closing it can put it back.
+  pausedProduct  Boolean        @default(false) @map("paused_product")
+  startedAt      DateTime       @default(now()) @map("started_at")
+  closedAt       DateTime?      @map("closed_at")
+  closeNote      String?        @map("close_note") @db.VarChar(500)
+  createdById    String?        @map("created_by_id") @db.Uuid
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@index([status, startedAt])
+  @@index([productId, batch])
+  @@map("recalls")
+}
+
+/// One payment as the payment gateway settled it, imported from the settlement report.
+model GatewaySettlement {
+  id           String    @id @default(uuid()) @db.Uuid
+  gateway      String    @default("RAZORPAY") @db.VarChar(20)
+  paymentId    String    @unique @map("payment_id") @db.VarChar(60)
+  amountPaise  Int       @map("amount_paise")
+  feePaise     Int       @default(0) @map("fee_paise")
+  taxPaise     Int       @default(0) @map("tax_paise")
+  settledPaise Int       @map("settled_paise")
+  utr          String?   @db.VarChar(40)
+  settledAt    DateTime? @map("settled_at")
+  batchName    String?   @map("batch_name") @db.VarChar(120)
+  importedById String?   @map("imported_by_id") @db.Uuid
+  importedAt   DateTime  @default(now()) @map("imported_at")
+
+  @@index([settledAt])
+  @@map("gateway_settlements")
+}
+
+enum PlatformInvoiceStatus {
+  ISSUED
+  PAID
+  VOID
+}
+
+/// Trustlon's monthly invoice to a brand or partner: plan fee and commission, with GST.
+model PlatformInvoice {
+  id               String                @id @default(uuid()) @db.Uuid
+  invoiceNumber    String                @unique @map("invoice_number") @db.VarChar(24)
+  organizationId   String                @map("organization_id") @db.Uuid
+  /// Billing month, YYYY-MM.
+  period           String                @db.VarChar(7)
+  lines            Json
+  subtotalPaise    Int                   @map("subtotal_paise")
+  gstPaise         Int                   @map("gst_paise")
+  totalPaise       Int                   @map("total_paise")
+  status           PlatformInvoiceStatus @default(ISSUED)
+  issuedAt         DateTime              @default(now()) @map("issued_at")
+  dueOn            DateTime              @map("due_on") @db.Date
+  paidAt           DateTime?             @map("paid_at")
+  paymentReference String?               @map("payment_reference") @db.VarChar(80)
+  voidReason       String?               @map("void_reason") @db.VarChar(300)
+  createdAt        DateTime              @default(now()) @map("created_at")
+  updatedAt        DateTime              @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, period])
+  @@index([status, issuedAt])
+  @@map("platform_invoices")
+}

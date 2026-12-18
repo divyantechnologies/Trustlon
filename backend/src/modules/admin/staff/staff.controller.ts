@@ -114,7 +114,7 @@ export class AdminStaffController {
     @Res({ passthrough: true }) res: Response,
   ) {
     if (query.format === 'csv') {
-      await this.permissions.assert(user.role, 'audit:export');
+      await this.permissions.assert(user, 'audit:export');
       return sendCsv(res, 'audit-log.csv', (await this.staff.auditLog(query)) as string);
     }
     return this.staff.auditLog(query);

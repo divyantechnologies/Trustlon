@@ -114,7 +114,7 @@ export function LoginScreen() {
   const title = recoveryCodes
     ? 'Save your recovery codes'
     : !challenge
-      ? 'Sign in to Trustlon Admin'
+      ? 'Sign in to Trustlon Super Admin'
       : challenge.step === 'password'
         ? 'Choose your own password'
         : challenge.step === 'enroll'
@@ -127,7 +127,7 @@ export function LoginScreen() {
         <div className="mb-6 flex items-center justify-center gap-3">
           <BrandLogo href="/login" />
           <span className="rounded-full bg-navy px-2.5 py-0.5 text-xs font-semibold text-white">
-            Admin
+            Super Admin
           </span>
         </div>
         <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
@@ -199,7 +199,7 @@ export function LoginScreen() {
               }}
             >
               <p className="text-sm text-slate-600">
-                For Trustlon staff. Customers and sellers sign in on their own sites.
+                For Trustlon staff. Customers and partners sign in on their own sites.
               </p>
               <TextField
                 label="Work email"

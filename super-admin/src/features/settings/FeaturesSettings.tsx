@@ -12,12 +12,8 @@ interface Features {
   deleteReasons: string[];
 }
 
+/** The Sell on Trustlon switch is hidden: that page is not in the SRS. */
 const SWITCHES: Array<[keyof Omit<Features, 'deleteReasons'>, string, string]> = [
-  [
-    'sellPage',
-    'Sell on Trustlon page',
-    'Off shows a “closed for now” message and stops new seller forms.',
-  ],
   [
     'referralProgram',
     'Refer and earn',

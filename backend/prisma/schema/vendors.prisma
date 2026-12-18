@@ -94,6 +94,7 @@ model Vendor {
   storeBanners StoreBanner[]
   storeCollections StoreCollection[]
   storeFollowers StoreFollow[]
+  organization Organization?
 
   @@index([status, isFeatured])
   @@index([pickupPincode])

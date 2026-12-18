@@ -19,6 +19,7 @@ import {
   useAction,
 } from '@/components/ui';
 import { Checkbox } from '@/design-system';
+import { TrustlonId } from '@/features/platform/TrustlonId';
 import { useAuth } from '@/features/auth/auth-provider';
 import { apiFetch } from '@/lib/http';
 import { date, dateTime, humanize, money, moneyWhole } from '@/lib/format';
@@ -183,11 +184,20 @@ export function VendorDetailPage({ id }: { id: string }) {
   return (
     <div>
       <PageHeader
-        back={{ href: '/vendors', label: 'Vendors' }}
+        back={{ href: '/organizations/partners', label: 'All partners' }}
         title={v.name}
         description={v.legalName ?? undefined}
         meta={
           <>
+            <TrustlonId value={v.trustlonId} />
+            {v.organizationId && (
+              <Link
+                href={`/organizations/${v.organizationId}`}
+                className="text-xs font-medium text-teal-600 hover:underline"
+              >
+                Organization profile
+              </Link>
+            )}
             <StatusBadge value={v.status} />
             {v.kyc && <StatusBadge value={v.kyc.status} label={`KYC: ${humanize(v.kyc.status)}`} />}
             {v.isVerified && <Badge tone="success">Trustlon Verified</Badge>}
@@ -203,7 +213,7 @@ export function VendorDetailPage({ id }: { id: string }) {
               external
               size="sm"
             >
-              Open vendor dashboard
+              Open partner dashboard
             </LinkBtn>
           ) : undefined
         }
@@ -219,7 +229,7 @@ export function VendorDetailPage({ id }: { id: string }) {
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0">
           <Tabs<TabKey>
-            label="Vendor sections"
+            label="Partner sections"
             value={tab}
             onChange={setTab}
             tabs={[
@@ -259,7 +269,7 @@ export function VendorDetailPage({ id }: { id: string }) {
                     'Commission',
                     v.commissionPercent === null
                       ? 'Category rate'
-                      : `${v.commissionPercent}% (vendor rate)`,
+                      : `${v.commissionPercent}% (partner rate)`,
                   ],
                   ['Joined', date(v.joinedAt)],
                   ['KYC approved', date(v.kycApprovedAt)],
@@ -293,7 +303,7 @@ export function VendorDetailPage({ id }: { id: string }) {
                   }
                 >
                   {!v.kyc ? (
-                    <p className="text-sm text-slate-500">This vendor hasn’t submitted KYC yet.</p>
+                    <p className="text-sm text-slate-500">This partner hasn’t submitted KYC yet.</p>
                   ) : (
                     <>
                       <CheckRow
@@ -492,7 +502,7 @@ export function VendorDetailPage({ id }: { id: string }) {
                   />
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <Checkbox
-                      label="This is a warning to the vendor"
+                      label="This is a warning to the partner"
                       checked={noteKind === 'WARNING'}
                       onChange={(e) => setNoteKind(e.target.checked ? 'WARNING' : 'NOTE')}
                     />
@@ -530,12 +540,12 @@ export function VendorDetailPage({ id }: { id: string }) {
               <div className="space-y-2">
                 {v.status === 'SUSPENDED' ? (
                   <Btn className="w-full" tone="primary" onClick={() => setDialog('reinstate')}>
-                    Reinstate vendor
+                    Reinstate partner
                   </Btn>
                 ) : (
                   !v.isPlatformOwned && (
                     <Btn className="w-full" tone="danger" onClick={() => setDialog('suspend')}>
-                      Suspend vendor
+                      Suspend partner
                     </Btn>
                   )
                 )}
@@ -580,10 +590,10 @@ export function VendorDetailPage({ id }: { id: string }) {
       <ReasonDialog
         open={dialog === 'reject'}
         title="Reject KYC"
-        description="The vendor sees these reasons and can submit again."
+        description="The partner sees these reasons and can submit again."
         confirmLabel="Reject"
         tone="danger"
-        reasonLabel="Message to the vendor (optional)"
+        reasonLabel="Message to the partner (optional)"
         reasonRequired={false}
         canConfirm={reasons.length > 0}
         onClose={() => setDialog(null)}
@@ -614,7 +624,7 @@ export function VendorDetailPage({ id }: { id: string }) {
         open={dialog === 'documents'}
         title="Request more documents"
         confirmLabel="Send request"
-        reasonLabel="What’s missing (sent to the vendor)"
+        reasonLabel="What’s missing (sent to the partner)"
         canConfirm={docs.length > 0}
         onClose={() => setDialog(null)}
         onConfirm={async (note) => {
@@ -643,7 +653,7 @@ export function VendorDetailPage({ id }: { id: string }) {
       <ReasonDialog
         open={dialog === 'suspend'}
         title={`Suspend ${v.name}?`}
-        description="The vendor and all its products disappear from the store immediately. Orders already placed continue."
+        description="The partner and all its products disappear from the store immediately. Orders already placed continue."
         confirmLabel="Suspend"
         tone="danger"
         onClose={() => setDialog(null)}
@@ -666,8 +676,8 @@ export function VendorDetailPage({ id }: { id: string }) {
       />
       <ReasonDialog
         open={dialog === 'commission'}
-        title="Vendor commission rate"
-        description="A vendor rate overrides the category rate. Leave empty to use the category rate again."
+        title="Partner commission rate"
+        description="A partner rate overrides the category rate. Leave empty to use the category rate again."
         confirmLabel="Save rate"
         canConfirm={commission === null || (commission >= 0 && commission <= 50)}
         onClose={() => setDialog(null)}
@@ -691,7 +701,7 @@ export function VendorDetailPage({ id }: { id: string }) {
         description={
           v.payoutsOnHold
             ? 'Payouts resume on the next cycle.'
-            : 'No money is paid to this vendor until you release it.'
+            : 'No money is paid to this partner until you release it.'
         }
         confirmLabel={v.payoutsOnHold ? 'Release' : 'Hold payouts'}
         tone={v.payoutsOnHold ? 'primary' : 'danger'}
@@ -701,7 +711,7 @@ export function VendorDetailPage({ id }: { id: string }) {
       <ReasonDialog
         open={dialog === 'review'}
         title={v.underReview ? 'Close the suspension review' : 'Open a suspension review'}
-        description="A review flags the vendor in Trust and safety while the team decides. The store is not affected."
+        description="A review flags the partner in Trust and safety while the team decides. The store is not affected."
         confirmLabel={v.underReview ? 'Close review' : 'Open review'}
         onClose={() => setDialog(null)}
         onConfirm={act(`/admin/vendors/${v.id}/review`, 'PATCH', { value: !v.underReview })}

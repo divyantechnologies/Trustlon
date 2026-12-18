@@ -1,0 +1,328 @@
+/// Organizations and access control (panel design "brand to retail panels and RBAC", page 9):
+/// every user belongs to an organization, and every action is checked by role, scope and
+/// approval rules. The marketplace operator is the one PLATFORM organization.
+
+enum OrgType {
+  PLATFORM
+  BRAND
+  PARTNER
+}
+
+enum PartnerType {
+  DEALER
+  FRANCHISE
+  DISTRIBUTOR
+  AFFILIATE
+}
+
+/// Live, paused or suspended (SRS 3.4 one-click status control).
+enum OrgStatus {
+  LIVE
+  PAUSED
+  SUSPENDED
+}
+
+enum OrgApplicationStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  MORE_INFO_REQUIRED
+  APPROVED
+  REJECTED
+}
+
+/// The six apps; a role belongs to one of them.
+enum PanelApp {
+  PLATFORM_ADMIN
+  BRAND_ADMIN
+  PARTNER_PORTAL
+  WAREHOUSE_LOGISTICS
+  SUPPORT_FINANCE
+  STOREFRONT
+}
+
+enum ScopeLevel {
+  PLATFORM
+  ORGANIZATION
+  TERRITORY
+  BRANCH_OR_WAREHOUSE
+  OWN_RECORDS
+}
+
+enum MembershipStatus {
+  ACTIVE
+  INVITED
+  REMOVED
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum DataRequestType {
+  ACCESS
+  CORRECTION
+  ERASURE
+}
+
+enum DataRequestStatus {
+  OPEN
+  DONE
+  REJECTED
+}
+
+enum SigningKeyStatus {
+  ACTIVE
+  ROTATED
+  REVOKED
+}
+
+model Organization {
+  id                String               @id @default(uuid()) @db.Uuid
+  /// Trustlon ID, e.g. TLB100004 (brand), TLP100012 (partner), TLA100000 (platform). Owners can
+  /// sign in with it, and staff use it to find the organization's data.
+  trustlonId        String               @unique @map("trustlon_id") @db.VarChar(12)
+  orgType           OrgType              @map("org_type")
+  /// Set for partner organizations only.
+  partnerType       PartnerType?         @map("partner_type")
+  name              String               @db.VarChar(160)
+  legalName         String?              @map("legal_name") @db.VarChar(200)
+  gstin             String?              @db.VarChar(15)
+  pan               String?              @db.VarChar(10)
+  contactName       String?              @map("contact_name") @db.VarChar(120)
+  contactEmail      String?              @map("contact_email") @db.VarChar(254)
+  contactMobile     String?              @map("contact_mobile") @db.VarChar(16)
+  city              String?              @db.VarChar(80)
+  state             String?              @db.VarChar(60)
+  status            OrgStatus            @default(LIVE)
+  statusReason      String?              @map("status_reason") @db.VarChar(300)
+  applicationStatus OrgApplicationStatus @default(APPROVED) @map("application_status")
+  applicationNote   String?              @map("application_note") @db.VarChar(500)
+  /// The selling account this organization uses on the storefront, when it has one.
+  vendorId          String?              @unique @map("vendor_id") @db.Uuid
+  /// Featured brands on the storefront (Growth and marketing).
+  featured          Boolean              @default(false)
+  featuredOrder     Int                  @default(0) @map("featured_order")
+  planId            String?              @map("plan_id") @db.Uuid
+  planRenewsAt      DateTime?            @map("plan_renews_at")
+  createdAt         DateTime             @default(now()) @map("created_at")
+  updatedAt         DateTime             @updatedAt @map("updated_at")
+
+  vendor      Vendor?            @relation(fields: [vendorId], references: [id], onDelete: SetNull)
+  plan        Plan?              @relation(fields: [planId], references: [id], onDelete: SetNull)
+  memberships Membership[]
+  roles       Role[]
+  documents   OrgDocument[]
+  signingKeys BrandSigningKey[]
+
+  brandPurchaseOrders   PurchaseOrder[]   @relation("PurchaseOrderBrand")
+  partnerPurchaseOrders PurchaseOrder[]   @relation("PurchaseOrderPartner")
+  serializedUnits       SerializedUnit[]
+  scans                 ProductScan[]
+  scanAlerts            ScanAlert[]
+  recalls               Recall[]
+  platformInvoices      PlatformInvoice[]
+
+  @@index([orgType, status])
+  @@index([applicationStatus])
+  @@map("organizations")
+}
+
+/// A user's place in an organization (one login can belong to many).
+model Membership {
+  id             String           @id @default(uuid()) @db.Uuid
+  userId         String           @map("user_id") @db.Uuid
+  organizationId String           @map("organization_id") @db.Uuid
+  status         MembershipStatus @default(ACTIVE)
+  createdAt      DateTime         @default(now()) @map("created_at")
+
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  grants       RoleGrant[]
+
+  @@unique([userId, organizationId])
+  @@index([organizationId])
+  @@map("memberships")
+}
+
+/// A named set of permissions ("module:action") for one panel. System roles come from the panel
+/// design; custom roles never hold more than the person who created them.
+model Role {
+  id             String        @id @default(uuid()) @db.Uuid
+  key            String        @unique @db.VarChar(60)
+  name           String        @db.VarChar(80)
+  description    String?       @db.VarChar(300)
+  panel          PanelApp
+  isSystem       Boolean       @default(false) @map("is_system")
+  /// Set for a custom role made by one organization.
+  organizationId String?       @map("organization_id") @db.Uuid
+  permissions    String[]      @default([])
+  createdById    String?       @map("created_by_id") @db.Uuid
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  grants       RoleGrant[]
+
+  @@index([panel])
+  @@map("roles")
+}
+
+/// Membership + role + scope, with an optional expiry.
+model RoleGrant {
+  id           String     @id @default(uuid()) @db.Uuid
+  membershipId String     @map("membership_id") @db.Uuid
+  roleId       String     @map("role_id") @db.Uuid
+  scope        ScopeLevel @default(ORGANIZATION)
+  /// Territory, branch or warehouse id for narrower scopes.
+  scopeRef     String?    @map("scope_ref") @db.VarChar(80)
+  expiresAt    DateTime?  @map("expires_at")
+  grantedById  String?    @map("granted_by_id") @db.Uuid
+  createdAt    DateTime   @default(now()) @map("created_at")
+
+  membership Membership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([membershipId, roleId])
+  @@index([roleId])
+  @@map("role_grants")
+}
+
+/// Actions that need a second person (maker-checker).
+model ApprovalPolicy {
+  id             String   @id @default(uuid()) @db.Uuid
+  action         String   @unique @db.VarChar(60)
+  label          String   @db.VarChar(120)
+  /// Only amounts above this need approval (null = always).
+  thresholdPaise Int?     @map("threshold_paise")
+  /// Role key of the maker, for display.
+  makerRoleKey   String?  @map("maker_role_key") @db.VarChar(60)
+  /// Role key that may approve (Platform owner can always approve).
+  checkerRoleKey String   @map("checker_role_key") @db.VarChar(60)
+  enabled        Boolean  @default(true)
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@map("approval_policies")
+}
+
+/// A risky action waiting for a second person. The maker can never approve their own request.
+model ApprovalRequest {
+  id         String         @id @default(uuid()) @db.Uuid
+  action     String         @db.VarChar(60)
+  entity     String         @db.VarChar(40)
+  entityId   String         @map("entity_id") @db.VarChar(120)
+  summary    String         @db.VarChar(300)
+  oldValue   Json?          @map("old_value")
+  newValue   Json?          @map("new_value")
+  proof      String?        @db.VarChar(500)
+  status     ApprovalStatus @default(PENDING)
+  makerId    String         @map("maker_id") @db.Uuid
+  makerName  String?        @map("maker_name") @db.VarChar(100)
+  checkerId  String?        @map("checker_id") @db.Uuid
+  checkerName String?       @map("checker_name") @db.VarChar(100)
+  decisionNote String?      @map("decision_note") @db.VarChar(500)
+  decidedAt  DateTime?      @map("decided_at")
+  createdAt  DateTime       @default(now()) @map("created_at")
+
+  @@index([status, createdAt])
+  @@index([entity, entityId])
+  @@map("approval_requests")
+}
+
+/// Licences and documents with an expiry, for re-verification.
+model OrgDocument {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  kind           String    @db.VarChar(40)
+  number         String?   @db.VarChar(60)
+  expiresAt      DateTime? @map("expires_at") @db.Date
+  verifiedAt     DateTime? @map("verified_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+  @@index([organizationId])
+  @@map("org_documents")
+}
+
+/// Licences and declarations a category needs before anything can be listed.
+model CategoryComplianceRule {
+  id           String   @id @default(uuid()) @db.Uuid
+  categoryId   String   @map("category_id") @db.Uuid
+  /// FSSAI, BIS, DRUG_LICENCE or OTHER.
+  requirement  String   @db.VarChar(40)
+  declarations String[] @default([])
+  /// Listings that miss it wait in moderation.
+  holdListings Boolean  @default(true) @map("hold_listings")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([categoryId, requirement])
+  @@map("category_compliance_rules")
+}
+
+/// Subscription plans brands pay for (Plans and billing).
+model Plan {
+  id                     String   @id @default(uuid()) @db.Uuid
+  code                   String   @unique @db.VarChar(30)
+  name                   String   @db.VarChar(80)
+  monthlyPaise           Int      @map("monthly_paise")
+  serializedUnitsIncluded Int     @default(0) @map("serialized_units_included")
+  apiCallsIncluded       Int      @default(0) @map("api_calls_included")
+  active                 Boolean  @default(true)
+  createdAt              DateTime @default(now()) @map("created_at")
+  updatedAt              DateTime @updatedAt @map("updated_at")
+
+  organizations Organization[]
+
+  @@map("plans")
+}
+
+/// Data protection (DPDP) requests: access, correction and erasure.
+model DataRequest {
+  id         String            @id @default(uuid()) @db.Uuid
+  userId     String            @map("user_id") @db.Uuid
+  type       DataRequestType
+  status     DataRequestStatus @default(OPEN)
+  details    String?           @db.VarChar(500)
+  dueAt      DateTime          @map("due_at")
+  resolution String?           @db.VarChar(500)
+  resolvedAt DateTime?         @map("resolved_at")
+  createdAt  DateTime          @default(now()) @map("created_at")
+
+  @@index([status, dueAt])
+  @@map("data_requests")
+}
+
+/// Approved printers of secure labels and NFC tags.
+model LabelVendor {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @db.VarChar(120)
+  gstin     String?  @db.VarChar(15)
+  contact   String?  @db.VarChar(160)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("label_vendors")
+}
+
+/// Keys brands use to sign their product codes.
+model BrandSigningKey {
+  id             String           @id @default(uuid()) @db.Uuid
+  organizationId String           @map("organization_id") @db.Uuid
+  fingerprint    String           @db.VarChar(100)
+  status         SigningKeyStatus @default(ACTIVE)
+  createdAt      DateTime         @default(now()) @map("created_at")
+  rotatedAt      DateTime?        @map("rotated_at")
+  revokedAt      DateTime?        @map("revoked_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@map("brand_signing_keys")
+}

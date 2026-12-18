@@ -15,8 +15,17 @@ export const identifierDefaults: IdentifierValues = {
   phoneNational: '',
 };
 
-/** Email field with a switch to a mobile number field (with country code). */
-export function IdentifierField<T extends IdentifierFormValues>({ form }: { form: UseFormReturn<T> }) {
+/**
+ * Email field with a switch to a mobile number field (with country code). With
+ * `allowTrustlonId`, the email field also takes a brand's or partner's Trustlon ID.
+ */
+export function IdentifierField<T extends IdentifierFormValues>({
+  form,
+  allowTrustlonId = false,
+}: {
+  form: UseFormReturn<T>;
+  allowTrustlonId?: boolean;
+}) {
   const { t, language } = useI18n();
   // The form's own value type is wider than IdentifierValues; work against the shared fields only.
   const f = form as unknown as UseFormReturn<IdentifierValues>;
@@ -56,10 +65,12 @@ export function IdentifierField<T extends IdentifierFormValues>({ form }: { form
   return (
     <TextField
       key="email"
-      label={t.fields.email}
-      type="email"
+      label={allowTrustlonId ? t.fields.emailOrTrustlonId : t.fields.email}
+      type={allowTrustlonId ? 'text' : 'email'}
+      inputMode={allowTrustlonId ? 'email' : undefined}
+      autoCapitalize="none"
       autoComplete="username"
-      placeholder={t.placeholders.email}
+      placeholder={allowTrustlonId ? t.placeholders.emailOrTrustlonId : t.placeholders.email}
       error={errors.email?.message}
       aside={switcher}
       {...f.register('email')}

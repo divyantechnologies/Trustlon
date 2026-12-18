@@ -224,7 +224,7 @@ export function ReturnDetailPage() {
       {item.status === 'REJECTED' && (
         <Alert>
           <span>
-            The seller could not accept this return
+            The dealer could not accept this return
             {item.rejectionReason ? `: ${item.rejectionReason}` : '.'} Contact support if you think
             this is a mistake.
           </span>
@@ -300,7 +300,7 @@ export function ReturnDetailPage() {
                 ? `Refunded to ${item.refund.destination}${item.refund.refundedAt ? ` on ${formatDate(item.refund.refundedAt)}` : ''}.`
                 : item.status === 'REJECTED' || item.status === 'CANCELLED'
                   ? 'No refund for this return.'
-                  : `Goes to ${item.refund.destination} once the seller checks the items.`}
+                  : `Goes to ${item.refund.destination} once the dealer checks the items.`}
             </p>
             {item.refund.reference && item.status === 'REFUNDED' && (
               <p className="mt-2 text-xs text-slate-500">Reference {item.refund.reference}</p>

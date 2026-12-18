@@ -7,10 +7,19 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { OtpChannel, OtpPurpose, Prisma, User, UserStatus } from '@prisma/client';
+import {
+  MembershipStatus,
+  OrgType,
+  OtpChannel,
+  OtpPurpose,
+  Prisma,
+  User,
+  UserStatus,
+} from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 import { createHash, randomBytes } from 'crypto';
 import { Identifier, parseIdentifier, phoneRegion } from '../../utils/identifier';
+import { normaliseTrustlonId } from '../admin/platform/trustlon-id';
 import { PrismaService } from '../../database/prisma.service';
 import {
   AUTH_EVENTS,
@@ -145,8 +154,14 @@ export class AuthService {
   }
 
   async login(dto: LoginDto, meta: RequestMeta): Promise<IssuedSession> {
-    const identifier = parseIdentifier(dto.identifier);
-    const user = identifier ? await this.findByIdentifier(identifier) : null;
+    // Brands and partners can also sign in with their organization's Trustlon ID.
+    const trustlonId = normaliseTrustlonId(dto.identifier);
+    const identifier = trustlonId ? null : parseIdentifier(dto.identifier);
+    const user = trustlonId
+      ? await this.findByTrustlonId(trustlonId)
+      : identifier
+        ? await this.findByIdentifier(identifier)
+        : null;
 
     const passwordOk = await bcrypt.compare(
       dto.password,
@@ -269,6 +284,26 @@ export class AuthService {
           ? { mobile: identifier.value, deletedAt: null }
           : { email: identifier.value, deletedAt: null },
     });
+  }
+
+  /** The owner of the organization with this Trustlon ID: its seller account's owner, or else its first member. */
+  private async findByTrustlonId(trustlonId: string): Promise<User | null> {
+    const org = await this.prisma.organization.findUnique({
+      where: { trustlonId },
+      select: {
+        orgType: true,
+        vendor: { select: { owner: true } },
+        memberships: {
+          where: { status: MembershipStatus.ACTIVE, user: { deletedAt: null } },
+          orderBy: { createdAt: 'asc' },
+          take: 1,
+          select: { user: true },
+        },
+      },
+    });
+    if (!org || org.orgType === OrgType.PLATFORM) return null;
+    const owner = org.vendor?.owner ?? org.memberships[0]?.user ?? null;
+    return owner && !owner.deletedAt ? owner : null;
   }
 
   private async findActiveByIdentifier(identifier: Identifier): Promise<User | null> {

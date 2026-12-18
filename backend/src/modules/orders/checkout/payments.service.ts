@@ -1,9 +1,13 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional, ServiceUnavailableException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ConfigService } from '@nestjs/config';
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { PrismaService } from '../../../database/prisma.service';import { CheckoutService } from './checkout.service';
 import { VerifyPaymentDto } from './dto';
-import { NotificationQueueService } from '../notifications/notification-queue.service';
+import { NotificationQueueService } from '../../notifications/notification-queue.service';
+
+/** Event name for Razorpay webhooks about settlements, payouts and disputes. */
+export const RAZORPAY_FINANCE_EVENT = 'razorpay.finance';
 
 export function validSignature(body: string | Buffer, signature: string, secret: string) {
   if (!secret || !/^[a-f0-9]{64}$/i.test(signature)) return false;
@@ -14,7 +18,7 @@ type GatewayPayment = { id: string; order_id: string; amount: number; currency: 
 type GatewayRefund = { id: string; payment_id?: string; status?: string };
 @Injectable()
 export class PaymentsService {
-  constructor(private readonly prisma: PrismaService, private readonly checkout: CheckoutService, private readonly config: ConfigService, private readonly notifications: NotificationQueueService) {}
+  constructor(private readonly prisma: PrismaService, private readonly checkout: CheckoutService, private readonly config: ConfigService, private readonly notifications: NotificationQueueService, @Optional() private readonly events?: EventEmitter2) {}
   private secret(name: string) {
     const value = this.config.get<string>(name);
     if (!value) throw new ServiceUnavailableException('Payments are being configured. Please try again later.');
@@ -122,6 +126,11 @@ export class PaymentsService {
       const existing = await this.prisma.webhookEvent.findUnique({ where: { eventId } });
       if (existing) return { received: true, duplicate: true };
       await this.prisma.webhookEvent.create({ data: { eventId, event: event.event ?? 'unknown' } });
+    }
+    // Settlements, RazorpayX payouts and disputes go to the finance automation (Support and Finance Ops).
+    if (/^(settlement|payout|payment\.dispute|transaction)\./.test(event.event ?? '')) {
+      this.events?.emit(RAZORPAY_FINANCE_EVENT, event);
+      return { received: true };
     }
     const payment = event.payload?.payment?.entity;
     if ((event.event ?? '').startsWith('refund.')) {

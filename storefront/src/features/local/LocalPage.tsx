@@ -91,7 +91,7 @@ export function LocalPage() {
       <CategoryNav />
       <main className="mx-auto min-h-screen max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
         <header className="space-y-3">
-          <h1 className={typography.pageTitle}>Local sellers</h1>
+          <h1 className={typography.pageTitle}>Local dealers</h1>
           <p className="text-slate-500">
             Good things, closer to home. Shop nearby stores with same-day or next-day delivery.
           </p>

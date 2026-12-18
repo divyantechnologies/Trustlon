@@ -48,7 +48,7 @@ export class AdminVendorsController {
     @Res({ passthrough: true }) res: Response,
   ) {
     if (query.format === 'csv') {
-      await this.permissions.assert(user.role, 'vendors:export');
+      await this.permissions.assert(user, 'vendors:export');
       return sendCsv(res, 'vendors.csv', (await this.vendors.list(query)) as string);
     }
     return this.vendors.list(query);

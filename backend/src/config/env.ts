@@ -16,6 +16,10 @@ export const envSchema = z
     RAZORPAY_KEY_SECRET: z.string().optional(),
     RAZORPAY_WEBHOOK_SECRET: z.string().optional(),
     PAYMENT_MODE: z.enum(['mock', 'razorpay']).default('mock'),
+    /** RazorpayX current account that partner payouts are sent from, and whose statement is read. */
+    RAZORPAYX_ACCOUNT_NUMBER: z.string().optional(),
+    /** Background finance jobs (settlements, bank statement, payout runs). Off in tests. */
+    FINANCE_AUTOMATION: z.enum(['on', 'off']).default('on'),
     MOCK_PAYMENT_SECRET: z.string().min(16).default('mock-payment-secret-development'),
     FREE_SHIPPING_THRESHOLD_PAISE: z.coerce.number().int().nonnegative().default(100000),
     PREPAID_DISCOUNT_BPS: z.coerce.number().int().min(0).max(10000).default(0),

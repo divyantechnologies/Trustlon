@@ -106,14 +106,28 @@ export const identifierSchema = (t: Dictionary) =>
   z.object(identifierShape).superRefine(refineIdentifier(t));
 export type IdentifierValues = z.infer<ReturnType<typeof identifierSchema>>;
 
+/** Brand and partner organizations' Trustlon ID, e.g. TLB100004 or TLP100012. */
+export const TRUSTLON_ID_PATTERN = /^TL[BP]\d{6,9}$/;
+const asTrustlonId = (value: string) => value.replace(/[\s-]/g, '').toUpperCase();
+
+/** Sign-in with a password also takes a Trustlon ID in place of the email address. */
 export const passwordLoginSchema = (t: Dictionary) =>
   z
     .object({ ...identifierShape, password: z.string().min(1, t.validation.passwordRequired) })
-    .superRefine(refineIdentifier(t));
+    .superRefine((values, ctx) => {
+      if (values.mode === 'email' && TRUSTLON_ID_PATTERN.test(asTrustlonId(values.email))) return;
+      if (values.mode === 'email' && !EMAIL_PATTERN.test(values.email.trim())) {
+        ctx.addIssue({ code: 'custom', path: ['email'], message: t.validation.emailOrTrustlonId });
+        return;
+      }
+      refineIdentifier(t)(values, ctx);
+    });
 export type PasswordLoginValues = z.infer<ReturnType<typeof passwordLoginSchema>>;
 
 /** The value the API expects: lower-case email or E.164 mobile number. */
 export function identifierValue(values: IdentifierShape): string {
+  if (values.mode === 'email' && TRUSTLON_ID_PATTERN.test(asTrustlonId(values.email)))
+    return asTrustlonId(values.email);
   return values.mode === 'email'
     ? values.email.trim().toLowerCase()
     : (phoneFromValues(values.phoneCountry, values.phoneNational) as string);

@@ -75,7 +75,7 @@ export function AttributesPage() {
     <div>
       <PageHeader
         title="Attributes"
-        description="Product details vendors fill in, such as size, colour and material. Filterable ones appear as filters on the store; variant ones split a product into options."
+        description="Product details partners fill in, such as size, colour and material. Filterable ones appear as filters on the store; variant ones split a product into options."
         actions={
           can('catalog:create') && (
             <Btn tone="primary" onClick={() => open('new')}>

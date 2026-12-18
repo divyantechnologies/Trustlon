@@ -132,7 +132,7 @@ export function ReviewList({
                 )}
                 {r.sellerReply && (
                   <div className="mt-4 rounded-xl bg-slate-50 p-4 text-sm">
-                    <p className="font-semibold">Seller reply</p>
+                    <p className="font-semibold">Dealer reply</p>
                     <p className="mt-1 text-slate-600">{r.sellerReply}</p>
                   </div>
                 )}

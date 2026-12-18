@@ -60,7 +60,7 @@ const SECTION_NAMES: Record<string, string> = {
   DEALS_OF_THE_DAY: 'Deals of the day',
   TRUSTLON_ORIGINALS: 'Trustlon Originals (own brand)',
   FEATURED_STORES: 'Featured brand stores',
-  LOCAL_SELLERS: 'Local sellers',
+  LOCAL_SELLERS: 'Local dealers',
   RECENTLY_VIEWED: 'Recently viewed',
   RECOMMENDED: 'Recommended for you',
   TRUST_STRIP: 'Trust strip',

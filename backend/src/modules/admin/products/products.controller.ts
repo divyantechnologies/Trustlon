@@ -1,6 +1,8 @@
 import {
   Body,
   Get,
+  UploadedFile,
+  UseInterceptors,
   HttpCode,
   HttpStatus,
   Param,
@@ -10,6 +12,7 @@ import {
   Req,
   Res,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import type { Request, Response } from 'express';
 import { actorOf } from '../../../middlewares/admin/audit.service';
 import { sendCsv } from '../../../middlewares/admin/csv';
@@ -19,6 +22,7 @@ import { AuthUser } from '../../../middlewares/auth/auth-user';
 import { CurrentUser } from '../../../middlewares/auth/decorators';
 import { OptionalReasonDto, ReasonDto } from '../shared';
 import { AuthenticityDto, ModerationQuery, ProductListQuery } from './dto';
+import { AdminCatalogBulkService } from './bulk.service';
 import { AdminProductsService } from './products.service';
 
 @AdminController('products')
@@ -26,7 +30,28 @@ export class AdminProductsController {
   constructor(
     private readonly products: AdminProductsService,
     private readonly permissions: PermissionsService,
+    private readonly bulk: AdminCatalogBulkService,
   ) {}
+
+  /** Bulk Export (SRS 3.2.3): every product with MRP, price, stock and status, to edit in Excel. */
+  @Get('bulk.csv')
+  @Can('products', 'export')
+  async bulkExport(@Res({ passthrough: true }) res: Response) {
+    return sendCsv(res, 'products-price-stock.csv', await this.bulk.exportCsv());
+  }
+
+  /** Bulk Import (SRS 3.2.3): checks the file; with ?apply=true saves it when every row is valid. */
+  @Post('bulk')
+  @Can('products', 'edit')
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: 5 * 1024 * 1024, files: 1 } }))
+  bulkImport(
+    @UploadedFile() file: { buffer: Buffer } | undefined,
+    @Query('apply') apply: string | undefined,
+    @CurrentUser() user: AuthUser,
+    @Req() req: Request,
+  ) {
+    return this.bulk.importCsv(file?.buffer, apply === 'true', actorOf(user, req));
+  }
 
   @Get('moderation')
   @Can('products', 'view')
@@ -42,7 +67,7 @@ export class AdminProductsController {
     @Res({ passthrough: true }) res: Response,
   ) {
     if (query.format === 'csv') {
-      await this.permissions.assert(user.role, 'products:export');
+      await this.permissions.assert(user, 'products:export');
       return sendCsv(res, 'products.csv', (await this.products.list(query)) as string);
     }
     return this.products.list(query);

@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description: "Set up your Trustlon seller account.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className="h-full">
       <body className="min-h-full">{children}</body>

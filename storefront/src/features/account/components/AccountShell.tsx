@@ -25,7 +25,6 @@ const NAV: NavItem[] = [
   { key: 'wishlist', href: '/account/wishlist', count: 'wishlist' },
   { key: 'priceAlerts', href: '/account/price-alerts' },
   { key: 'addresses', href: '/account/addresses' },
-  { key: 'wallet', href: '/account/wallet' },
   { key: 'reviews', href: '/account/reviews' },
   { key: 'b2b', href: '/account/b2b' },
   { key: 'refer', href: '/account/affiliate' },
@@ -37,7 +36,6 @@ const itemClass =
   'flex min-h-11 w-full shrink-0 items-center justify-between gap-3 whitespace-nowrap rounded-lg px-3 text-start text-sm';
 
 function AccountSidebar({ onSignOut }: { onSignOut: () => void }) {
-  const { user } = useAuth();
   const pathname = usePathname();
   const home = useHome();
   const { t } = useI18n();
@@ -79,23 +77,6 @@ function AccountSidebar({ onSignOut }: { onSignOut: () => void }) {
             </Link>
           </li>
         ))}
-        {user?.role === 'VENDOR_OWNER' && (
-          <li>
-            <Link
-              href="/account/seller"
-              aria-current={isActive('/account/seller') ? 'page' : undefined}
-              className={cn(
-                itemClass,
-                focusRing,
-                isActive('/account/seller')
-                  ? 'bg-navy font-semibold text-white'
-                  : 'bg-white text-navy hover:bg-navy-50 lg:bg-transparent',
-              )}
-            >
-              Seller delivery
-            </Link>
-          </li>
-        )}
         <li className="lg:mt-2 lg:border-t lg:border-slate-100 lg:pt-2">
           <button
             type="button"

@@ -1,5 +1,3 @@
-import { BadRequestException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
 import {
   BadRequestException,
   Injectable,
@@ -21,7 +19,7 @@ import type {
   StockStatus,
 } from '../../../../../shared/types/cart';
 import { checkCoupon } from './coupon-rules';
-import { Env } from '../../config/env';
+import { Env } from '../../../config/env';
 
 export type { CartView } from '../../../../../shared/types/cart';
 

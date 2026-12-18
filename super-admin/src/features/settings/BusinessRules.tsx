@@ -23,7 +23,7 @@ export function BusinessRules() {
     <SettingsGroupPage<Rules>
       group="business-rules"
       title="Business rules"
-      description="Defaults for commission, escrow, returns and Trust Score. A category or vendor rate overrides the default commission."
+      description="Defaults for commission, escrow, returns and Trust Score. A category or partner rate overrides the default commission."
       superAdminOnly
       validate={(d) =>
         d.trustScore.suspensionReviewBelow > d.trustScore.warningBelow ||
@@ -54,7 +54,7 @@ export function BusinessRules() {
                   min: 0,
                   max: 50,
                   step: 0.1,
-                  hint: 'Of the item price, when no category or vendor rate is set.',
+                  hint: 'Of the item price, when no category or partner rate is set.',
                 })}
                 {num(['instantPayoutFeePercent'], 'Instant payout fee', {
                   unit: '%',
@@ -89,7 +89,7 @@ export function BusinessRules() {
                   max: 20,
                   hint: 'After an account is deleted. GST law needs 8.',
                 })}
-                {num(['sellerCallbackDays'], 'Seller team calls back within', {
+                {num(['sellerCallbackDays'], 'Partner team calls back within', {
                   unit: 'working days',
                   min: 1,
                   max: 30,

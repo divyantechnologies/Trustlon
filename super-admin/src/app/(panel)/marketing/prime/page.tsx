@@ -1,12 +1,6 @@
-import { RequirePermission } from '@/components/AppShell';
-import { PrimePage } from '@/features/marketing/PrimePage';
+import { notFound } from 'next/navigation';
 
-export const metadata = { title: 'Trustlon Prime' };
-
+/** Hidden: not part of the SRS Super Admin panel. The page itself stays in src/features/marketing/PrimePage. */
 export default function Page() {
-  return (
-    <RequirePermission permission="marketing:view">
-      <PrimePage />
-    </RequirePermission>
-  );
+  notFound();
 }

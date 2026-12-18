@@ -60,6 +60,7 @@ model Category {
   children Category[] @relation("CategoryTree")
   products   Product[]
   attributes CategoryAttribute[]
+  complianceRules CategoryComplianceRule[]
 
   @@index([parentId, sortOrder])
   @@map("categories")

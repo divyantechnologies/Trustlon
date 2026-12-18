@@ -60,7 +60,7 @@ export class AdminContentController {
     if (!(KINDS as readonly string[]).includes(kind))
       throw new BadRequestException('Unknown image kind');
     const needed = KIND_PERMISSION[kind as (typeof KINDS)[number]];
-    const allowed = await Promise.all(needed.map((p) => this.permissions.has(user.role, p)));
+    const allowed = await Promise.all(needed.map((p) => this.permissions.has(user, p)));
     if (!allowed.some(Boolean)) throw new ForbiddenException('Your role does not allow this');
     if (!file) throw new BadRequestException('Choose an image');
     const type = detectImageType(file.buffer);

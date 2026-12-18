@@ -41,7 +41,7 @@ export function ProductGrid({
               ? 'No same-day products available right now.'
               : 'Same-day delivery is not available at this pincode yet.'
           }
-          description="Try a larger radius or another pincode. Sellers may have passed their daily cutoff."
+          description="Try a larger radius or another pincode. Dealers may have passed their daily cutoff."
           action={
             data.serviceable &&
             larger && (

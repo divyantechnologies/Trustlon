@@ -7,7 +7,7 @@ const assurances: { icon: IconName; title: string; body: string }[] = [
   },
   {
     icon: 'check',
-    title: 'Verified Sellers',
+    title: 'Verified Dealers',
     body: 'Shop with confidence from verified businesses.',
   },
   {

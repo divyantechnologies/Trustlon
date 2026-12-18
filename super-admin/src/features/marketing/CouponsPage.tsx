@@ -196,7 +196,7 @@ export function CouponsPage() {
     <div>
       <PageHeader
         title="Coupons"
-        description="Trustlon-funded discount codes. They never reduce the vendor’s invoice value."
+        description="Trustlon-funded discount codes. They never reduce the partner’s invoice value."
         actions={
           can('marketing:create') && (
             <Btn tone="primary" size="sm" onClick={() => setEditing('new')}>

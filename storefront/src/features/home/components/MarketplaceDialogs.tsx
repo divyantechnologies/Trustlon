@@ -77,7 +77,7 @@ export function MarketplaceDialogs() {
     <>
       <Dialog open={home.panel === 'pincode'} title="Where should we deliver?" onClose={() => home.setPanel(null)}>
         <p className="mb-5 text-slate-500">
-          Enter your pincode to see delivery times and sellers near you.
+          Enter your pincode to see delivery times and dealers near you.
         </p>
         <form
           className="space-y-5"

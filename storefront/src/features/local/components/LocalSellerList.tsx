@@ -28,18 +28,18 @@ export function LocalSellerList({
       className="space-y-5"
     >
       <h2 id="local-sellers-title" className="text-xl font-semibold">
-        Sellers in your neighbourhood
+        Dealers in your neighbourhood
       </h2>
       {data.state === 'loading' && !data.items.length ? (
         <SectionSkeleton cards={3} title={false} gridClassName="md:grid-cols-2 xl:grid-cols-3" />
       ) : data.state !== 'error' && !data.serviceable ? (
         <EmptyState
           title="Local delivery is not available at this pincode yet."
-          description="Change your pincode to find nearby sellers."
+          description="Change your pincode to find nearby dealers."
         />
       ) : data.state === 'ready' && !data.items.length ? (
         <EmptyState
-          title={`No local sellers found within ${radius} km.`}
+          title={`No local dealers found within ${radius} km.`}
           description={
             larger ? 'Try a larger radius.' : 'Try another pincode or check again later.'
           }
@@ -79,7 +79,7 @@ export function LocalSellerList({
                 <DeliveryBadge promise={seller.deliveryPromise} />
               </div>
               {seller.rating !== null && (
-                <p className="mb-3 text-sm" aria-label={`Seller rating ${seller.rating} out of 5`}>
+                <p className="mb-3 text-sm" aria-label={`Dealer rating ${seller.rating} out of 5`}>
                   {seller.rating.toFixed(1)} / 5
                 </p>
               )}
@@ -119,12 +119,12 @@ export function LocalSellerList({
         </div>
       )}
       {data.state === 'error' && (
-        <SectionError message="We could not load local sellers." onRetry={data.retry} />
+        <SectionError message="We could not load local dealers." onRetry={data.retry} />
       )}
       {data.hasMore && data.state !== 'error' && (
         <div className="mx-auto max-w-xs">
           <Button variant="secondary" loading={data.state === 'loading'} onClick={data.more}>
-            Show more sellers
+            Show more dealers
           </Button>
         </div>
       )}

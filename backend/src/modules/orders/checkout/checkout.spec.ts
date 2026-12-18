@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { RESERVATION_CLEANUP_INTERVAL_MS, shippingTax, taxDataIssues } from './checkout.service';
-import { NotificationQueueService } from '../notifications/notification-queue.service';
+import { NotificationQueueService } from '../../notifications/notification-queue.service';
 import { validSignature } from './payments.service';
 import { guestExpired } from '../cart/cart.service';
 describe('Checkout rules', () => {

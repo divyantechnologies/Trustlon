@@ -89,7 +89,7 @@ export const RETURN_STATUS_LABELS: Record<ReturnStatus, string> = {
   REQUESTED: 'Requested',
   APPROVED: 'Pickup scheduled',
   PICKED_UP: 'Picked up',
-  RECEIVED: 'Received by seller',
+  RECEIVED: 'Received by dealer',
   REFUNDED: 'Refunded',
   REJECTED: 'Rejected',
   CANCELLED: 'Cancelled',

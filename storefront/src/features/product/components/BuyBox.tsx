@@ -196,10 +196,10 @@ export function BuyBox({
           )}
         </p>
         {product.seller.verified && (
-          <p className="mt-2 text-xs font-medium text-teal-700">✓ Trustlon Verified seller</p>
+          <p className="mt-2 text-xs font-medium text-teal-700">✓ Trustlon Verified dealer</p>
         )}
         {product.seller.rating !== undefined && (
-          <p className="mt-2 text-xs">Seller rating {product.seller.rating}/5</p>
+          <p className="mt-2 text-xs">Dealer rating {product.seller.rating}/5</p>
         )}
         <div className="mt-4">
           <PolicyCards policies={product.policies} compact />

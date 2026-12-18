@@ -71,6 +71,13 @@ export function HomeFooter() {
             </div>
           ))}
           <div>
+            <Link
+              href="/verify"
+              className="mb-4 inline-flex min-h-9 items-center gap-2 text-xs font-semibold text-logo-accent hover:underline"
+            >
+              <Icon name="shield" className="h-4 w-4" />
+              Verify a product
+            </Link>
             <h3 className="text-xs font-semibold">A little trust, on the go.</h3>
             <p className="mb-4 mt-3 text-xs leading-5 text-white/60">
               Your next favourite find is a tap away.

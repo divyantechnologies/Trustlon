@@ -22,7 +22,8 @@
     "location:pincodes": "ts-node prisma/import-pincodes.ts",
     "location:cities": "ts-node prisma/import-cities.ts",
     "admin:grant": "ts-node prisma/grant-role.ts",
-    "admin:seed": "ts-node prisma/seed-admin.ts"
+    "admin:seed": "ts-node prisma/seed-admin.ts",
+    "admin:demo-ops": "ts-node prisma/seed-operations.ts"
   },
   "prisma": {
     "schema": "prisma/schema",

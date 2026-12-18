@@ -36,7 +36,7 @@ const informational: Record<string, string> = {
 /** Fixed collections and the product filter each one uses. */
 const collections: Record<string, { title: string; subtitle: string; query: ProductQuery }> = {
   search: { title: 'Search results', subtitle: '', query: {} },
-  deals: { title: 'Today’s deals', subtitle: 'Limited-time prices from verified sellers.', query: { deals: true } },
+  deals: { title: 'Today’s deals', subtitle: 'Limited-time prices from verified dealers.', query: { deals: true } },
   originals: { title: 'Trustlon Originals', subtitle: 'Thoughtful design. Honest prices.', query: { originals: true } },
   combos: { title: 'Combo products', subtitle: 'Bundles that save more when bought together.', query: { bundle: true } },
   everyday: { title: 'The everyday collection', subtitle: 'Popular picks across the marketplace.', query: { sort: 'popularity' } },

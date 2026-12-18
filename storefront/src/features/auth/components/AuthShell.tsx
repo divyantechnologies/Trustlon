@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { BrandLogo } from '@/components/BrandLogo';
 import { LanguagePicker } from '@/components/LanguagePicker';
 import { useI18n } from '@/lib/i18n/language-provider';
-import { useSiteConfig } from '@/lib/site-config';
 
 const icons = {
   escrow: (
@@ -79,7 +78,6 @@ function BrandPanel() {
 
 export function AuthShell({ children }: { children: React.ReactNode }) {
   const { t } = useI18n();
-  const { features } = useSiteConfig().config;
 
   return (
     <div className="grid grid-cols-1 min-h-screen bg-white lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
@@ -103,10 +101,8 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
               [t.footer.terms, '/pages/terms'],
               [t.footer.privacy, '/pages/privacy'],
               [t.footer.help, '/pages/help'],
-              [t.footer.sell, '/sell'],
             ] as const
           )
-            .filter(([, href]) => href !== '/sell' || features.sellPage)
             .map(([label, href]) => (
             <Link key={href} href={href} className="hover:text-navy">
               {label}

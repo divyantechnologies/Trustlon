@@ -22,7 +22,7 @@ function Verified({ ok }: { ok: boolean }) {
 }
 
 function ProfileSummary({ summary }: { summary: AccountSummary }) {
-  const { profile, prime } = summary;
+  const { profile } = summary;
   return (
     <Panel>
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
@@ -35,15 +35,6 @@ function ProfileSummary({ summary }: { summary: AccountSummary }) {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-lg font-semibold text-navy">{profile.fullName}</p>
-            {prime.active ? (
-              <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-600">
-                Prime{prime.endsAt ? ` · till ${formatDate(prime.endsAt)}` : ''}
-              </span>
-            ) : (
-              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
-                Not a Prime member
-              </span>
-            )}
           </div>
           <dl className="mt-2 grid grid-cols-1 gap-x-8 gap-y-1 text-sm sm:grid-cols-2">
             <div className="flex flex-wrap items-center gap-2">
@@ -255,7 +246,6 @@ export function AccountOverview() {
               <RecentOrders summary={summary} />
             </div>
             <div className="space-y-6">
-              <WalletWidget summary={summary} />
               <Stats summary={summary} />
             </div>
           </div>

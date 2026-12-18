@@ -398,7 +398,7 @@ export function ShippingSettings() {
               </Section>
               <Section
                 title="Weight slabs"
-                description="What the vendor pays for shipping by parcel weight."
+                description="What the partner pays for shipping by parcel weight."
               >
                 <ul className="space-y-2">
                   {d.weightSlabs.map((s, i) => (

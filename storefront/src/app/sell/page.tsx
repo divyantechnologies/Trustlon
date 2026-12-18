@@ -1,12 +1,6 @@
-import type { Metadata } from 'next';
-import { SellPage } from '@/features/sell';
+import { notFound } from 'next/navigation';
 
-export const metadata: Metadata = {
-  title: 'Sell on Trustlon',
-  description:
-    'Sell to customers across India with low commission, escrow-protected payouts, your own Brand Store and built-in GST tools.',
-};
-
+/** Hidden: not part of the SRS storefront. The page itself stays in src/features/sell. */
 export default function Page() {
-  return <SellPage />;
+  notFound();
 }

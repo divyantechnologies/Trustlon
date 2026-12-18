@@ -10,11 +10,25 @@ export interface VendorRow {
   trustScore: number;
   isVerified: boolean;
   isPlatformOwned: boolean;
+  /** BRAND, or the partner type (DEALER today). */
+  orgType: string;
   underReview: boolean;
   payoutsOnHold: boolean;
   gmvPaise: number;
   email: string | null;
+  mobile: string | null;
+  pincode: string | null;
+  city: string | null;
+  /** Products listed by the dealer. */
+  skus: number;
+  rating: number | null;
+  reviews: number;
+  /** Share of delivered orders that arrived by the expected date. */
+  onTimePercent: number | null;
   joinedAt: string;
+  organizationId: string | null;
+  /** The organization's Trustlon ID, e.g. TLP100012. */
+  trustlonId: string | null;
 }
 
 export interface Page<T> {
@@ -27,6 +41,8 @@ export interface Page<T> {
 
 export interface VendorDetail {
   id: string;
+  organizationId: string | null;
+  trustlonId: string | null;
   slug: string;
   name: string;
   legalName: string | null;

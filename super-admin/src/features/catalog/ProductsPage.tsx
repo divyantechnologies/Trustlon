@@ -247,7 +247,7 @@ function AllProducts() {
             rowHref={(p) => `/catalog/products/${p.id}`}
             columns={[
               { key: 'name', header: 'Product', primary: true, cell: (p) => p.name },
-              { key: 'vendor', header: 'Vendor', cell: (p) => p.vendor.displayName },
+              { key: 'vendor', header: 'Partner', cell: (p) => p.vendor.displayName },
               {
                 key: 'category',
                 header: 'Category',
@@ -282,14 +282,14 @@ function AllProducts() {
   );
 }
 
-/** Product moderation and all products (5.4). */
+/** Listing moderation (panel design: Catalog governance): new and edited listings, and every product. */
 export function ProductsPage() {
   const [state, setState] = useQueryState({ tab: 'moderation' });
   return (
     <div>
       <PageHeader
-        title="Products"
-        description="Review new and edited listings before they go live, and find any product on the platform."
+        title="Listing moderation"
+        description="Review new and edited listings for prohibited items and missing declarations before they go live, and find any product on the platform."
       />
       <Tabs
         label="Product views"

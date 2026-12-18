@@ -1,6 +1,6 @@
 import { Transform, Type } from 'class-transformer';
 import { IsIn, IsInt, IsNumber, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
-import { PageQueryDto } from '../../common/http/pagination';
+import { PageQueryDto } from '../../../utils/http/pagination';
 
 const sorts = ['relevance', 'popularity', 'price_asc', 'price_desc', 'newest', 'rating'] as const;
 

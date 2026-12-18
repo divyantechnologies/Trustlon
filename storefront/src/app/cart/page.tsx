@@ -10,7 +10,6 @@ import { cartApi } from '@/features/cart/api';
 import type { CartChanges } from '@/features/cart/types';
 import { CartItemGroup } from '@/features/cart/components/CartItemGroup';
 import { CouponInput } from '@/features/cart/components/CouponInput';
-import { CoinsToggle } from '@/features/cart/components/CoinsToggle';
 import { PriceSummary } from '@/features/cart/components/PriceSummary';
 import { SavedForLater } from '@/features/cart/components/SavedForLater';
 import { CheckoutButton } from '@/features/cart/components/CheckoutButton';
@@ -99,13 +98,6 @@ export default function CartPage() {
                   coupon={cart.coupon}
                   busy={busy}
                   onApply={(code) => mutate(() => cartApi.coupon(code))}
-                />
-                <CoinsToggle
-                  coins={cart.coins}
-                  busy={busy}
-                  onChange={(coinsEnabled) =>
-                    change(cart.groups[0].items[0].id, { coinsEnabled })
-                  }
                 />
                 <PriceSummary summary={cart.summary} />
                 <div className="hidden lg:block">

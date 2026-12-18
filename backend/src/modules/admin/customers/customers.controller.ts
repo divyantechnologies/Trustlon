@@ -42,7 +42,7 @@ export class AdminCustomersController {
     @Res({ passthrough: true }) res: Response,
   ) {
     if (query.format === 'csv') {
-      await this.permissions.assert(user.role, 'customers:export');
+      await this.permissions.assert(user, 'customers:export');
       return sendCsv(res, 'customers.csv', (await this.customers.list(query)) as string);
     }
     return this.customers.list(query);

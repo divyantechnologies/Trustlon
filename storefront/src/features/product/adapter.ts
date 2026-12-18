@@ -26,7 +26,7 @@ export function adaptProduct(apiData: unknown): Product {
         ? [raw.image]
         : []
     ).map((v) => (typeof v === 'string' ? { url: v, alt: title } : v)),
-    seller: { ...s, name: s.name ?? 'Seller', verified: s.verified ?? s.isVerified ?? false },
+    seller: { ...s, name: s.name ?? 'Dealer', verified: s.verified ?? s.isVerified ?? false },
   };
   if (legacy) {
     if (raw.currency && raw.currency !== 'INR') throw new Error('Unsupported currency');

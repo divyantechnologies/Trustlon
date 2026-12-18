@@ -14,8 +14,8 @@ export interface DayPoint {
 
 /** Validated pair (dataviz validator, light and dark): Trustlon teal and a clear blue. */
 const SERIES = [
-  { key: 'ownPaise', label: 'Trustlon brand', color: '#1F9E8C' },
-  { key: 'thirdPartyPaise', label: 'Third-party sellers', color: '#5B6FD8' },
+  { key: 'ownPaise', label: 'Brand direct', color: '#1F9E8C' },
+  { key: 'thirdPartyPaise', label: 'Partners', color: '#5B6FD8' },
 ] as const;
 
 const W = 720;

@@ -1,12 +1,12 @@
 import { RequirePermission } from '@/components/AppShell';
-import { RolesPage } from '@/features/staff/RolesPage';
+import { PlatformRolesPage } from '@/features/platform/AccessPages';
 
-export const metadata = { title: 'Roles' };
+export const metadata = { title: 'Permission matrix' };
 
 export default function Page() {
   return (
     <RequirePermission permission="staff:view">
-      <RolesPage />
+      <PlatformRolesPage />
     </RequirePermission>
   );
 }

@@ -25,9 +25,9 @@ const EVENT_NAMES: Record<string, string> = {
   RETURN_APPROVED: 'Return approved',
   REFUND_PROCESSED: 'Refund processed',
   PRICE_DROP: 'Price drop alert',
-  KYC_APPROVED: 'Seller KYC approved',
-  KYC_REJECTED: 'Seller KYC needs action',
-  PAYOUT_SENT: 'Seller payout sent',
+  KYC_APPROVED: 'Partner KYC approved',
+  KYC_REJECTED: 'Partner KYC needs action',
+  PAYOUT_SENT: 'Partner payout sent',
 };
 
 const placeholders = (text: string) => [...new Set(text.match(/\{\w+\}/g) ?? [])];
@@ -40,7 +40,7 @@ export function NotificationSettings() {
     <SettingsGroupPage<Notifications>
       group="notifications"
       title="Notifications"
-      description="What customers and sellers receive for each event. Words in {curly brackets} are filled in automatically; keep them."
+      description="What customers and partners receive for each event. Words in {curly brackets} are filled in automatically; keep them."
       validate={(d) => {
         for (const [key, t] of Object.entries(d.templates)) {
           if (t.sms.en.length > 320 || t.sms.hi.length > 320)

@@ -30,11 +30,12 @@ export function SettingsIndex() {
   const { data, error, reload } = useApi<{ items: GroupInfo[] }>('/admin/settings');
   if (error) return <ErrorState error={error} onRetry={reload} />;
   if (!data) return <Loading />;
-  const groups = data.items.filter((g) => g.group !== 'prime');
+  // Prime is hidden; routing has its own sidebar group (SRS 3.5).
+  const groups = data.items.filter((g) => g.group !== 'prime' && g.group !== 'routing');
   return (
     <div>
       <PageHeader
-        title="Settings"
+        title="Platform settings"
         description="Change how Trustlon works without a new release. Every change is versioned and written to the audit log."
       />
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">

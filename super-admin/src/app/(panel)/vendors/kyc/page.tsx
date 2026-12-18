@@ -1,12 +1,6 @@
-import { RequirePermission } from '@/components/AppShell';
-import { KycQueue } from '@/features/vendors/KycQueue';
+import { redirect } from 'next/navigation';
 
-export const metadata = { title: 'KYC queue' };
-
+/** Old address of the KYC review queue. */
 export default function Page() {
-  return (
-    <RequirePermission permission="vendors:view">
-      <KycQueue />
-    </RequirePermission>
-  );
+  redirect('/organizations/kyc');
 }

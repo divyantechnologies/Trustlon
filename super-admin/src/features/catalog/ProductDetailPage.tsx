@@ -225,10 +225,10 @@ export function ProductDetailPage({ id }: { id: string }) {
             <KeyValues
               items={[
                 [
-                  'Vendor',
+                  'Partner',
                   `${p.vendor.displayName} · Trust Score ${p.vendor.trustScore}${p.vendor.isVerified ? ' · Verified' : ''}`,
                 ],
-                ['Vendor status', humanize(p.vendor.status)],
+                ['Partner status', humanize(p.vendor.status)],
                 ['Category', p.category.name],
                 ['HSN code', p.hsnCode],
                 ['GST rate', p.gstRateBps === null ? null : `${p.gstRateBps / 100}%`],
@@ -332,8 +332,8 @@ export function ProductDetailPage({ id }: { id: string }) {
       <ReasonDialog
         open={dialog === 'changes'}
         title="Request changes"
-        description="The vendor sees your message and can edit and resubmit."
-        confirmLabel="Send to vendor"
+        description="The partner sees your message and can edit and resubmit."
+        confirmLabel="Send to partner"
         reasonLabel="What needs to change"
         onClose={() => setDialog(null)}
         onConfirm={post('request-changes', {})}
@@ -348,7 +348,7 @@ export function ProductDetailPage({ id }: { id: string }) {
         }
         confirmLabel="Reject"
         tone="danger"
-        reasonLabel="Reason (sent to the vendor)"
+        reasonLabel="Reason (sent to the partner)"
         onClose={() => setDialog(null)}
         onConfirm={post('reject', {})}
       />

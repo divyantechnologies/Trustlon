@@ -44,7 +44,7 @@ export function KycQueue() {
     <div>
       <PageHeader
         title="KYC queue"
-        description="Sellers who submitted identity, tax and bank details. Open one to see the documents next to the PAN, GSTIN and penny-drop results."
+        description="Partners who submitted identity, tax and bank details. Open one to see the documents next to the PAN, GSTIN and penny-drop results."
       />
       <Tabs
         label="KYC status"
@@ -52,7 +52,7 @@ export function KycQueue() {
         onChange={setStatus}
         tabs={[
           { key: 'SUBMITTED', label: 'Waiting for review' },
-          { key: 'MORE_INFO_REQUIRED', label: 'Waiting for the vendor' },
+          { key: 'MORE_INFO_REQUIRED', label: 'Waiting for the partner' },
         ]}
       />
       {error ? (
@@ -72,7 +72,7 @@ export function KycQueue() {
             />
           }
           columns={[
-            { key: 'name', header: 'Vendor', primary: true, cell: (i) => i.name },
+            { key: 'name', header: 'Partner', primary: true, cell: (i) => i.name },
             {
               key: 'legal',
               header: 'Legal name',

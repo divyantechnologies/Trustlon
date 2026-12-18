@@ -10,7 +10,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: { default: 'Trustlon', template: '%s | Trustlon' },
-  description: 'Shop from Trustlon and verified sellers with escrow-protected payments.',
+  description: 'Shop from Trustlon and verified dealers with escrow-protected payments.',
 };
 
 export const viewport: Viewport = {

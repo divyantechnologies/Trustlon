@@ -1,8 +1,6 @@
-import type { Metadata } from 'next';
-import { WalletPage } from '@/features/account';
+import { notFound } from 'next/navigation';
 
-export const metadata: Metadata = { title: 'Wallet and Trustlon Coins' };
-
+/** Hidden: not part of the SRS storefront. The page itself stays in src/features/account/WalletPage.tsx. */
 export default function Page() {
-  return <WalletPage />;
+  notFound();
 }

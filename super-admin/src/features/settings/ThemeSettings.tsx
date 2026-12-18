@@ -92,7 +92,7 @@ function Preview() {
         <div className="rounded-lg border border-slate-200 bg-white p-4">
           <p className="font-medium text-navy">Wireless headphones</p>
           <p className="mt-1 text-sm text-slate-500">
-            Sold by a verified seller · <span className="text-teal-600 underline">See details</span>
+            Sold by a verified dealer · <span className="text-teal-600 underline">See details</span>
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <span className="inline-flex h-10 items-center rounded-lg bg-navy px-4 text-sm font-semibold text-white">

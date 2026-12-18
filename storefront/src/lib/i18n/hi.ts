@@ -35,6 +35,7 @@ export const hi: PartialDictionary = {
   fields: {
     fullName: 'पूरा नाम',
     email: 'ईमेल पता',
+    emailOrTrustlonId: 'ईमेल या Trustlon ID',
     mobile: 'मोबाइल नंबर',
     country: 'देश या क्षेत्र',
     password: 'पासवर्ड',

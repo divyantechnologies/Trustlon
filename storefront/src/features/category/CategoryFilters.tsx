@@ -141,13 +141,13 @@ export function CategoryFilters({
         <p className="text-xs text-slate-500">Prices before limited-time offers.</p>
       </fieldset>
       <label className="block space-y-2">
-        <span className="font-semibold">Vendor</span>
+        <span className="font-semibold">Dealer</span>
         <select
           className={inputClass(false)}
           value={store}
           onChange={(event) => setStore(event.target.value)}
         >
-          <option value="">All vendors</option>
+          <option value="">All dealers</option>
           {store && !stores.some((item) => item.slug === store) && (
             <option value={store}>{store}</option>
           )}

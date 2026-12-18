@@ -315,7 +315,7 @@ export function BusinessPage() {
 
         <Panel title="Bulk pricing">
           <p className="text-sm text-slate-600">
-            Verified business buyers see a lower price per unit when they order more. Each seller
+            Verified business buyers see a lower price per unit when they order more. Each dealer
             sets its own price for every tier.
           </p>
           <ul className="mt-4 space-y-2">

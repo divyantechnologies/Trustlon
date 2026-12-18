@@ -332,8 +332,8 @@ export function ReturnRequestForm() {
             <Panel title={`3. Photos ${reasonInfo?.photoRequired ? '(required)' : '(optional)'}`}>
               <p className="mb-4 text-sm text-slate-500">
                 {reasonInfo?.photoRequired
-                  ? 'Add at least one clear photo of the problem so the seller can approve your return quickly.'
-                  : 'Photos help the seller approve your return faster.'}{' '}
+                  ? 'Add at least one clear photo of the problem so the dealer can approve your return quickly.'
+                  : 'Photos help the dealer approve your return faster.'}{' '}
                 Up to {eligibility.maxPhotos} photos, JPG, PNG or WebP, 5 MB each.
               </p>
               <ul className="flex flex-wrap gap-3">
@@ -496,7 +496,7 @@ export function ReturnRequestForm() {
                 </div>
               </dl>
               <p className="mt-2 text-xs text-slate-500">
-                The refund starts after the seller receives and checks the items. Delivery charges
+                The refund starts after the dealer receives and checks the items. Delivery charges
                 are not refunded.
               </p>
               {error && (
