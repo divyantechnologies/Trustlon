@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
-import { LocationModule } from '../hyperlocal/location/location.module';
-import { CatalogController } from './catalog.controller';
-import { CategoriesService } from './categories.service';
-import { PricingService } from './pricing.service';
-import { ProductsService } from './products.service';
-import { SearchService } from './search.service';
-import { ProductSearchService } from './product-search.service';
+import { LocationModule } from '../location/location.module';
+import { CatalogController } from './controllers/catalog.controller';
+import { CategoriesService } from './services/categories.service';
+import { PricingService } from './services/pricing.service';
+import { ProductsService } from './services/products.service';
+import { SearchService } from './services/search.service';
+import { ProductSearchService } from './services/product-search.service';
 
 @Module({
   imports: [LocationModule],

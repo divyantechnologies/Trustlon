@@ -4,10 +4,10 @@ import { UserRole } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 import { randomUUID } from 'crypto';
 import request from 'supertest';
-import { seedHomepage } from '../prisma/seed';
+import { seedHomepage } from '../prisma/seeds/seed';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
-import { PrismaService } from '../src/database/prisma.service';
+import { PrismaService } from '../src/infrastructure/database/prisma.service';
 import { adminToken } from './admin-session';
 
 const PASSWORD = 'Trustlon123';

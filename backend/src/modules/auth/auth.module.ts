@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
-import { NotificationsModule } from '../notifications/notifications.module';
-import { AuthController } from './auth.controller';
-import { AuthService } from './auth.service';
-import { RefreshCookie } from './refresh-cookie';
+import { NotificationsModule } from '../../infrastructure/notifications/notifications.module';
+import { AuthController } from './controllers/auth.controller';
+import { AuthService } from './services/auth.service';
+import { RefreshCookie } from './services/refresh-cookie';
 import { OtpService } from './services/otp.service';
 import { SessionService } from './services/session.service';
 

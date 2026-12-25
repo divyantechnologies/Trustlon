@@ -3,12 +3,12 @@ import { Test } from '@nestjs/testing';
 import { ReturnStatus } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 import request from 'supertest';
-import { seedAccountDemo } from '../prisma/seed-account';
-import { seedHomepage } from '../prisma/seed';
+import { seedAccountDemo } from '../prisma/seeds/seed-account';
+import { seedHomepage } from '../prisma/seeds/seed';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
-import { ReturnsService } from '../src/modules/orders/returns/returns.service';
-import { PrismaService } from '../src/database/prisma.service';
+import { ReturnsService } from '../src/modules/orders/services/returns.service';
+import { PrismaService } from '../src/infrastructure/database/prisma.service';
 
 const PASSWORD = 'Trustlon123';
 /** Smallest valid PNG (1 x 1 pixel). */

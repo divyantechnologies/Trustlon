@@ -1,5 +1,5 @@
 import { INestApplication } from '@nestjs/common';
-import { PrismaService } from '../src/database/prisma.service';
+import { PrismaService } from '../src/infrastructure/database/prisma.service';
 import { SessionService } from '../src/modules/auth/services/session.service';
 
 /**

@@ -13,7 +13,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import { PageQueryDto } from '../../../utils/http/pagination';
+import { PageQueryDto } from '../../../utils/pagination';
 
 export const PRODUCT_SORTS = [
   'relevance',

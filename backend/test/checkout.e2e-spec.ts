@@ -6,11 +6,11 @@ import { createHmac, randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
-import { PrismaService } from '../src/database/prisma.service';
-import { CartService } from '../src/modules/orders/cart/cart.service';
-import { CheckoutService } from '../src/modules/orders/checkout/checkout.service';
-import { PaymentsService } from '../src/modules/orders/checkout/payments.service';
-import { CreateOrderDto } from '../src/modules/orders/checkout/dto';
+import { PrismaService } from '../src/infrastructure/database/prisma.service';
+import { CartService } from '../src/modules/orders/services/cart.service';
+import { CheckoutService } from '../src/modules/orders/services/checkout.service';
+import { PaymentsService } from '../src/modules/orders/services/payments.service';
+import { CreateOrderDto } from '../src/modules/orders/dto/checkout.dto';
 
 describe('Cart and checkout (database + HTTP)', () => {
   let app: NestExpressApplication, db: PrismaService, cart: CartService, checkout: CheckoutService, payments: PaymentsService;

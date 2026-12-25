@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { Boxes, Briefcase, Footprints, Landmark, LayoutDashboard, LifeBuoy, LineChart, Megaphone, Network, ReceiptText, Route, Settings, ShieldCheck, Users, Wallet, Warehouse, Armchair } from 'lucide-react';
+import { Boxes, Briefcase, PackageCheck, Footprints, Landmark, LayoutDashboard, LifeBuoy, LineChart, Megaphone, Network, ReceiptText, Route, Settings, ShieldCheck, Users, Wallet, Warehouse, Armchair } from 'lucide-react';
 
 export type Role = 'brand-admin' | 'ops-admin' | 'finance-admin' | 'catalog-admin';
 export type BadgeKey = 'partnersPending' | 'ordersLate' | 'applications' | 'profileChanges';
@@ -16,6 +16,7 @@ export const navGroups: NavGroup[] = [
   { heading: 'Sell', enabled: true, items: [
     item('Catalog and pricing', '/dashboard/catalog', Boxes, 'Master catalog, variants, price lists and channel guardrails', { children: [child('Master catalog and variants', '/dashboard/catalog/master'), child('Categories and attributes', '/dashboard/catalog/categories'), child('Bulk import and export', '/dashboard/catalog/bulk'), child('Price lists', '/dashboard/catalog/price-lists'), child('Dealer price guardrails', '/dashboard/catalog/dealer-guardrails'), child('B2B MOQ price slabs', '/dashboard/catalog/b2b-moq'), child('Affiliate commission per SKU', '/dashboard/catalog/affiliate-commission')] }),
     item('Orders', '/dashboard/orders', ReceiptText, 'Unified orders, overrides, reassignments and returns', { children: [child('Unified orders', '/dashboard/orders/unified'), child('Admin override', '/dashboard/orders/override'), child('Auto-reassigned orders log', '/dashboard/orders/reassigned'), child('Returns and refunds', '/dashboard/orders/returns')] }),
+    item('Self-ship', '/dashboard/self-ship', PackageCheck, 'Orders you pack and ship from your own address', { children: [child('Self-ship orders', '/dashboard/self-ship/orders'), child('Products and stock', '/dashboard/self-ship/products'), child('Performance', '/dashboard/self-ship/performance'), child('Self-ship settings', '/dashboard/self-ship/settings'), child('How self-ship works', '/dashboard/self-ship/guide')] }),
     item('Routing', '/dashboard/routing', Route, 'Seller ranking, acceptance SLA and delivery rules', { children: [child('Seller ranking weights', '/dashboard/routing/ranking'), child('Acceptance SLA and fallback rules', '/dashboard/routing/sla'), child('Delivery radius and fee slabs', '/dashboard/routing/delivery')] }),
     item('B2B sales', '/dashboard/b2b', Briefcase, 'RFQs, purchase orders, backorders and credit terms', disabled),
   ] },

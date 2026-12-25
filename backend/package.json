@@ -13,21 +13,22 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
-    "tax:backfill:dev": "ts-node prisma/backfill-dev-tax.ts",
+    "tax:backfill:dev": "ts-node prisma/scripts/backfill-dev-tax.ts",
     "postinstall": "prisma generate",
     "test": "node -r ../realpath-patch.cjs ../node_modules/jest/bin/jest.js --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json --runInBand",
     "prisma:seed": "prisma db seed",
-    "prisma:seed:local": "ts-node prisma/seed-local.ts",
-    "location:pincodes": "ts-node prisma/import-pincodes.ts",
-    "location:cities": "ts-node prisma/import-cities.ts",
-    "admin:grant": "ts-node prisma/grant-role.ts",
-    "admin:seed": "ts-node prisma/seed-admin.ts",
-    "admin:demo-ops": "ts-node prisma/seed-operations.ts"
+    "prisma:seed:local": "ts-node prisma/seeds/seed-local.ts",
+    "location:pincodes": "ts-node prisma/scripts/import-pincodes.ts",
+    "location:cities": "ts-node prisma/scripts/import-cities.ts",
+    "admin:grant": "ts-node prisma/scripts/grant-role.ts",
+    "admin:seed": "ts-node prisma/seeds/seed-admin.ts",
+    "admin:demo-ops": "ts-node prisma/seeds/seed-operations.ts",
+    "logistics:demo": "ts-node prisma/seeds/seed-logistics.ts"
   },
   "prisma": {
     "schema": "prisma/schema",
-    "seed": "ts-node prisma/seed.ts"
+    "seed": "ts-node prisma/seeds/seed.ts"
   },
   "dependencies": {
     "@trustlon/shared": "*",

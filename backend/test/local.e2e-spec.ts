@@ -3,10 +3,10 @@ import { JwtService } from '@nestjs/jwt';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import { seedLocal } from '../prisma/seed-local';
+import { seedLocal } from '../prisma/seeds/seed-local';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
-import { PrismaService } from '../src/database/prisma.service';
+import { PrismaService } from '../src/infrastructure/database/prisma.service';
 
 describe('Local sellers and owner settings (database-backed HTTP)', () => {
   let app: NestExpressApplication;

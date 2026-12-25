@@ -3,16 +3,16 @@ import { Test } from '@nestjs/testing';
 import { OtpPurpose, WalletEntrySource } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 import request from 'supertest';
-import { seedAccountDemo } from '../prisma/seed-account';
-import { seedHomepage } from '../prisma/seed';
+import { seedAccountDemo } from '../prisma/seeds/seed-account';
+import { seedHomepage } from '../prisma/seeds/seed';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
 import {
   REFERRAL_REWARD_PAISE,
   ReferralRewardListener,
-} from '../src/modules/partners/affiliate/referral.listener';
-import { ConsoleOtpSender } from '../src/modules/notifications/otp-sender';
-import { PrismaService } from '../src/database/prisma.service';
+} from '../src/modules/partners/listeners/referral.listener';
+import { ConsoleOtpSender } from '../src/infrastructure/notifications/otp-sender';
+import { PrismaService } from '../src/infrastructure/database/prisma.service';
 
 const PASSWORD = 'Trustlon123';
 const UA_PHONE =

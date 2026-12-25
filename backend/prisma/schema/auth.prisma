@@ -48,6 +48,8 @@ enum OtpPurpose {
   RESET_PASSWORD
   /// Confirms a new email or mobile number from Account settings (3.11).
   CHANGE_CONTACT
+  /// Customer hands this to the rider at the door (Module 5 hyperlocal delivery).
+  DELIVERY
 }
 
 enum Gender {

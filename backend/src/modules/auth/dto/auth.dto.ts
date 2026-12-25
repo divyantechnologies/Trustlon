@@ -20,7 +20,7 @@ import {
   PERSON_NAME,
   PERSON_NAME_MESSAGE,
 } from '../../../utils/identifier';
-import { IsMobile } from '../../../utils/validation/is-mobile';
+import { IsMobile } from '../../../utils/is-mobile';
 import { PASSWORD_PATTERN, PASSWORD_RULE_MESSAGE } from '../auth.constants';
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);

@@ -1,0 +1,82 @@
+/* Self-ship (SRS Module 5): the seller keeps the stock, packs at their own address and hands the
+   parcel to a courier. Trustlon watches the deadlines, tracking and cash on delivery. */
+
+enum FulfilledBy {
+  TRUSTLON
+  SELLER
+}
+
+enum SelfShipMethod {
+  /// Trustlon books a partner courier at Trustlon rates; the courier picks up from the seller.
+  TRUSTLON_COURIER
+  /// The seller uses their own courier account and enters the tracking number.
+  OWN_COURIER
+}
+
+enum SelfShipStage {
+  NEW
+  ACCEPTED
+  PACKED
+  PICKUP_SCHEDULED
+  SHIPPED
+  OUT_FOR_DELIVERY
+  DELIVERED
+  FAILED_ATTEMPT
+  RTO_IN_TRANSIT
+  RTO_DELIVERED
+  LOST
+  CANCELLED
+}
+
+/// One self-shipped sub-order: deadlines, parcel, courier, tracking and cash on delivery.
+model SellerShipment {
+  subOrderId       String          @id @map("sub_order_id") @db.Uuid
+  vendorId         String          @map("vendor_id") @db.Uuid
+  stage            SelfShipStage   @default(NEW)
+  acceptBy         DateTime        @map("accept_by")
+  dispatchBy       DateTime        @map("dispatch_by")
+  acceptedAt       DateTime?       @map("accepted_at")
+  lateAccept       Boolean         @default(false) @map("late_accept")
+  packedAt         DateTime?       @map("packed_at")
+  weightGrams      Int?            @map("weight_grams")
+  lengthCm         Int?            @map("length_cm")
+  widthCm          Int?            @map("width_cm")
+  heightCm         Int?            @map("height_cm")
+  boxes            Int             @default(1)
+  method           SelfShipMethod?
+  courierId        String?         @map("courier_id") @db.Uuid
+  courierName      String?         @map("courier_name") @db.VarChar(60)
+  awb              String?         @unique @db.VarChar(40)
+  trackingUrl      String?         @map("tracking_url") @db.VarChar(300)
+  freightPaise     Int?            @map("freight_paise")
+  pickupOn         DateTime?       @map("pickup_on") @db.Date
+  shippedAt        DateTime?       @map("shipped_at")
+  lateDispatch     Boolean         @default(false) @map("late_dispatch")
+  lastTrackingAt   DateTime?       @map("last_tracking_at")
+  trackingUpdates  Int             @default(0) @map("tracking_updates")
+  attempts         Int             @default(0)
+  failureReason    String?         @map("failure_reason") @db.VarChar(300)
+  deliveredAt      DateTime?       @map("delivered_at")
+  receivedBy       String?         @map("received_by") @db.VarChar(80)
+  promisedBy       DateTime?       @map("promised_by")
+  rtoAt            DateTime?       @map("rto_at")
+  paymentMode      String          @default("PREPAID") @map("payment_mode") @db.VarChar(7)
+  codPaise         Int             @default(0) @map("cod_paise")
+  codStatus        CodStatus       @default(NONE) @map("cod_status")
+  codCollectedAt   DateTime?       @map("cod_collected_at")
+  codRemittedAt    DateTime?       @map("cod_remitted_at")
+  codRemittanceRef String?         @map("cod_remittance_ref") @db.VarChar(60)
+  cancelReason     String?         @map("cancel_reason") @db.VarChar(300)
+  cancelledAt      DateTime?       @map("cancelled_at")
+  createdAt        DateTime        @default(now()) @map("created_at")
+  updatedAt        DateTime        @updatedAt @map("updated_at")
+
+  subOrder SubOrder        @relation(fields: [subOrderId], references: [id], onDelete: Cascade)
+  vendor   Vendor          @relation(fields: [vendorId], references: [id])
+  courier  CourierPartner? @relation(fields: [courierId], references: [id])
+
+  @@index([vendorId, stage])
+  @@index([stage, dispatchBy])
+  @@index([codStatus])
+  @@map("seller_shipments")
+}

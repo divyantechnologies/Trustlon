@@ -17,6 +17,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     try {
       const raw = localStorage.getItem('trustlon_session');
       if (!raw) {
+        // Self-ship signs in with the seller's real Trustlon account, so it opens without the
+        // onboarding session.
+        if (window.location.pathname.startsWith('/dashboard/self-ship')) {
+          setSession({ legalName: 'Your store', brandStatus: 'Seller' });
+          return;
+        }
         window.location.replace('/');
         return;
       }

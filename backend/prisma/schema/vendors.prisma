@@ -79,6 +79,16 @@ model Vendor {
   /// Opened from Trust and safety (5.8) while staff decide whether to suspend.
   underReview      Boolean   @default(false) @map("under_review")
   ownerId         String?      @map("owner_id") @db.Uuid
+  /// Self-ship: the seller packs at their own address and hands the parcel to a courier.
+  selfShip          Boolean        @default(false) @map("self_ship")
+  /// Business days the seller has to hand the parcel to the courier after the order.
+  handlingDays      Int            @default(1) @map("handling_days")
+  /// Hours the seller has to confirm a new order.
+  acceptWithinHours Int            @default(24) @map("accept_within_hours")
+  selfShipCod       Boolean        @default(true) @map("self_ship_cod")
+  selfShipMethod    SelfShipMethod @default(TRUSTLON_COURIER) @map("self_ship_method")
+  pickupContactName String?        @map("pickup_contact_name") @db.VarChar(80)
+  pickupPhone       String?        @map("pickup_phone") @db.VarChar(16)
   createdAt       DateTime     @default(now()) @map("created_at")
   updatedAt       DateTime     @updatedAt @map("updated_at")
   deletedAt       DateTime?    @map("deleted_at")
@@ -95,6 +105,7 @@ model Vendor {
   storeCollections StoreCollection[]
   storeFollowers StoreFollow[]
   organization Organization?
+  sellerShipments SellerShipment[]
 
   @@index([status, isFeatured])
   @@index([pickupPincode])

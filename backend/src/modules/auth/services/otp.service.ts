@@ -9,8 +9,8 @@ import { ConfigService } from '@nestjs/config';
 import { OtpChannel, OtpPurpose } from '@prisma/client';
 import { createHmac, randomInt, timingSafeEqual } from 'crypto';
 import { Env } from '../../../config/env';
-import { PrismaService } from '../../../database/prisma.service';
-import { OTP_SENDER, OtpSender } from '../../notifications/otp-sender';
+import { PrismaService } from '../../../infrastructure/database/prisma.service';
+import { OTP_SENDER, OtpSender } from '../../../infrastructure/notifications/otp-sender';
 import { MESSAGES } from '../auth.constants';
 
 export interface OtpIssueResult {

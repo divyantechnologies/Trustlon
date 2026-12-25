@@ -4,8 +4,8 @@ import { OtpPurpose } from '@prisma/client';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
-import { ConsoleOtpSender } from '../src/modules/notifications/otp-sender';
-import { PrismaService } from '../src/database/prisma.service';
+import { ConsoleOtpSender } from '../src/infrastructure/notifications/otp-sender';
+import { PrismaService } from '../src/infrastructure/database/prisma.service';
 
 const MOBILE = '+91 98765 43210';
 const MOBILE_E164 = '+919876543210';

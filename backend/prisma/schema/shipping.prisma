@@ -1,0 +1,265 @@
+/* Warehouse and Logistics, part 2 (SRS Module 5): courier partners, shipments with tracking,
+   pickup manifests, hyperlocal riders and return inspection. */
+
+enum CourierKind {
+  COURIER
+  HYPERLOCAL
+}
+
+enum RateZone {
+  /// Same city (first three PIN digits match).
+  LOCAL
+  /// Same postal circle (first two PIN digits match).
+  REGIONAL
+  /// Between the big metros.
+  METRO
+  NATIONAL
+  /// North East, Jammu and Kashmir, islands.
+  SPECIAL
+}
+
+enum ShipmentMode {
+  COURIER
+  HYPERLOCAL
+}
+
+enum ShipmentDirection {
+  FORWARD
+  REVERSE
+}
+
+enum ShipmentStatus {
+  /// Courier booked and label printed; waiting for pickup.
+  BOOKED
+  /// On a pickup manifest.
+  MANIFESTED
+  /// Hyperlocal, waiting for a rider.
+  READY_FOR_RIDER
+  /// Hyperlocal, a rider is assigned.
+  ASSIGNED
+  PICKED_UP
+  IN_TRANSIT
+  OUT_FOR_DELIVERY
+  DELIVERED
+  FAILED_ATTEMPT
+  RTO_INITIATED
+  RTO_DELIVERED
+  LOST
+  CANCELLED
+}
+
+enum ManifestStatus {
+  OPEN
+  HANDED_OVER
+}
+
+/// A courier company or Trustlon's own rider fleet. Webhook secrets are encrypted at rest.
+model CourierPartner {
+  id                 String      @id @default(uuid()) @db.Uuid
+  code               String      @unique @db.VarChar(20)
+  name               String      @db.VarChar(60)
+  kind               CourierKind @default(COURIER)
+  /// {awb} is replaced with the tracking number.
+  trackingUrl        String?     @map("tracking_url") @db.VarChar(300)
+  supportsCod        Boolean     @default(true) @map("supports_cod")
+  priority           Int         @default(1)
+  active             Boolean     @default(true)
+  webhookSecretEnc   String?     @map("webhook_secret_enc")
+  webhookSecretSetAt DateTime?   @map("webhook_secret_set_at")
+  createdAt          DateTime    @default(now()) @map("created_at")
+  updatedAt          DateTime    @updatedAt @map("updated_at")
+
+  rateCards RateCard[]
+  pincodes  CourierPincode[]
+  shipments Shipment[]
+  manifests PickupManifest[]
+  sellerShipments SellerShipment[]
+
+  @@map("courier_partners")
+}
+
+/// Forward freight per zone: base price for the first slab, then each extra 500 g.
+model RateCard {
+  id                String   @id @default(uuid()) @db.Uuid
+  courierId         String   @map("courier_id") @db.Uuid
+  zone              RateZone
+  baseWeightGrams   Int      @default(500) @map("base_weight_grams")
+  basePaise         Int      @map("base_paise")
+  extraPerSlabPaise Int      @map("extra_per_slab_paise")
+  codFlatPaise      Int      @default(0) @map("cod_flat_paise")
+  /// Basis points of the COD amount, e.g. 150 = 1.5%.
+  codPercentBps     Int      @default(0) @map("cod_percent_bps")
+  /// Return-to-origin charge as a share of forward freight.
+  rtoPercent        Int      @default(100) @map("rto_percent")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  courier CourierPartner @relation(fields: [courierId], references: [id], onDelete: Cascade)
+
+  @@unique([courierId, zone])
+  @@map("rate_cards")
+}
+
+/// PIN codes a courier serves, from its serviceability file.
+model CourierPincode {
+  courierId String  @map("courier_id") @db.Uuid
+  pincode   String  @db.Char(6)
+  prepaid   Boolean @default(true)
+  cod       Boolean @default(true)
+  pickup    Boolean @default(false)
+  tatDays   Int     @default(4) @map("tat_days")
+
+  courier CourierPartner @relation(fields: [courierId], references: [id], onDelete: Cascade)
+
+  @@id([courierId, pincode])
+  @@index([pincode])
+  @@map("courier_pincodes")
+}
+
+/// One consignment: forward from a pick list, or a reverse pickup for a customer return.
+model Shipment {
+  id             String            @id @default(uuid()) @db.Uuid
+  shipmentNumber String            @unique @map("shipment_number") @db.VarChar(24)
+  direction      ShipmentDirection @default(FORWARD)
+  mode           ShipmentMode
+  status         ShipmentStatus
+  warehouseId    String            @map("warehouse_id") @db.Uuid
+  courierId      String?           @map("courier_id") @db.Uuid
+  awb            String?           @db.VarChar(40)
+  pickListId     String?           @unique @map("pick_list_id") @db.Uuid
+  returnId       String?           @map("return_id") @db.Uuid
+  /// ORDER, PO or RETURN.
+  sourceType     String            @map("source_type") @db.VarChar(6)
+  sourceId       String            @map("source_id") @db.Uuid
+  sourceNumber   String            @map("source_number") @db.VarChar(30)
+  shipTo         String?           @map("ship_to") @db.VarChar(200)
+  toPincode      String?           @map("to_pincode") @db.Char(6)
+  toCity         String?           @map("to_city") @db.VarChar(80)
+  contactPhone   String?           @map("contact_phone") @db.VarChar(20)
+  packages       Int               @default(1)
+  weightGrams    Int?              @map("weight_grams")
+  valuePaise     Int               @default(0) @map("value_paise")
+  /// Cash the courier or rider collects on delivery.
+  codPaise       Int               @default(0) @map("cod_paise")
+  /// PREPAID (paid online) or COD.
+  paymentMode    String            @default("PREPAID") @map("payment_mode") @db.VarChar(7)
+  codStatus      CodStatus         @default(NONE) @map("cod_status")
+  codCollectedAt DateTime?         @map("cod_collected_at")
+  codRemittedAt  DateTime?         @map("cod_remitted_at")
+  /// Bank UTR or courier remittance number.
+  codRemittanceRef String?         @map("cod_remittance_ref") @db.VarChar(60)
+  freightPaise   Int?              @map("freight_paise")
+  ewayBill       String?           @map("eway_bill") @db.VarChar(12)
+  ewayClosedAt   DateTime?         @map("eway_closed_at")
+  manifestId     String?           @map("manifest_id") @db.Uuid
+  riderId        String?           @map("rider_id") @db.Uuid
+  /// Delivery OTP, encrypted; the customer gets it by SMS.
+  otpEnc         String?           @map("otp_enc")
+  otpAttempts    Int               @default(0) @map("otp_attempts")
+  podKey         String?           @map("pod_key") @db.VarChar(200)
+  podName        String?           @map("pod_name") @db.VarChar(80)
+  attempts       Int               @default(0)
+  failureReason  String?           @map("failure_reason") @db.VarChar(300)
+  nextAttemptOn  DateTime?         @map("next_attempt_on") @db.Date
+  expectedBy     DateTime?         @map("expected_by")
+  pickedUpAt     DateTime?         @map("picked_up_at")
+  deliveredAt    DateTime?         @map("delivered_at")
+  rtoAt          DateTime?         @map("rto_at")
+  lastEventAt    DateTime?         @map("last_event_at")
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @updatedAt @map("updated_at")
+
+  warehouse Warehouse          @relation(fields: [warehouseId], references: [id])
+  courier   CourierPartner?    @relation(fields: [courierId], references: [id])
+  manifest  PickupManifest?    @relation(fields: [manifestId], references: [id], onDelete: SetNull)
+  rider     Rider?             @relation(fields: [riderId], references: [id], onDelete: SetNull)
+  events    ShipmentTracking[]
+
+  @@unique([courierId, awb])
+  @@index([status, lastEventAt])
+  @@index([warehouseId, status])
+  @@index([riderId, status])
+  @@index([sourceType, sourceId])
+  @@index([returnId])
+  @@index([codStatus])
+  @@map("shipments")
+}
+
+/// Tracking events, newest last. externalId de-duplicates courier webhooks.
+model ShipmentTracking {
+  id         String         @id @default(uuid()) @db.Uuid
+  shipmentId String         @map("shipment_id") @db.Uuid
+  status     ShipmentStatus
+  note       String?        @db.VarChar(300)
+  location   String?        @db.VarChar(120)
+  /// WEBHOOK, STAFF, RIDER or SYSTEM.
+  source     String         @db.VarChar(10)
+  externalId String?        @map("external_id") @db.VarChar(80)
+  actorName  String?        @map("actor_name") @db.VarChar(100)
+  occurredAt DateTime       @map("occurred_at")
+  createdAt  DateTime       @default(now()) @map("created_at")
+
+  shipment Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+
+  @@unique([shipmentId, externalId])
+  @@index([shipmentId, occurredAt])
+  @@map("shipment_tracking")
+}
+
+/// Shipments handed to one courier in one pickup, signed for by the pickup person.
+model PickupManifest {
+  id             String         @id @default(uuid()) @db.Uuid
+  manifestNumber String         @unique @map("manifest_number") @db.VarChar(24)
+  warehouseId    String         @map("warehouse_id") @db.Uuid
+  courierId      String         @map("courier_id") @db.Uuid
+  status         ManifestStatus @default(OPEN)
+  handedTo       String?        @map("handed_to") @db.VarChar(80)
+  vehicleNumber  String?        @map("vehicle_number") @db.VarChar(20)
+  handedOverAt   DateTime?      @map("handed_over_at")
+  createdByName  String?        @map("created_by_name") @db.VarChar(100)
+  createdAt      DateTime       @default(now()) @map("created_at")
+
+  courier   CourierPartner @relation(fields: [courierId], references: [id])
+  shipments Shipment[]
+
+  @@index([warehouseId, status])
+  @@map("pickup_manifests")
+}
+
+/// A delivery rider. userId links the staff login used in the rider app.
+model Rider {
+  id          String    @id @default(uuid()) @db.Uuid
+  name        String    @db.VarChar(80)
+  mobile      String    @unique @db.VarChar(20)
+  userId      String?   @unique @map("user_id") @db.Uuid
+  warehouseId String?   @map("warehouse_id") @db.Uuid
+  vehicle     String?   @db.VarChar(40)
+  active      Boolean   @default(true)
+  online      Boolean   @default(false)
+  lastLat     Float?    @map("last_lat")
+  lastLng     Float?    @map("last_lng")
+  lastSeenAt  DateTime? @map("last_seen_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  shipments Shipment[]
+
+  @@index([warehouseId, active])
+  @@map("riders")
+}
+
+/// What the warehouse found in a returned parcel, and where each unit went.
+model ReturnInspection {
+  id          String   @id @default(uuid()) @db.Uuid
+  returnId    String   @unique @map("return_id") @db.Uuid
+  warehouseId String   @map("warehouse_id") @db.Uuid
+  /// [{ orderItemId, productName, quantity, outcome: RESTOCK | REFURBISH | SCRAP, lotId?, note? }]
+  lines       Json
+  restocked   Int      @default(0)
+  refurbish   Int      @default(0)
+  scrapped    Int      @default(0)
+  note        String?  @db.VarChar(300)
+  inspectedBy String?  @map("inspected_by") @db.VarChar(100)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("return_inspections")
+}

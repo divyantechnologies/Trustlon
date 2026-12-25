@@ -94,6 +94,10 @@ model Product {
   salesCount  Int           @default(0) @map("sales_count")
   /// Lower-case name, brand, seller and category, kept by the API for search.
   searchText  String        @default("") @map("search_text")
+  /// Seller's own stock-keeping code, unique per seller.
+  sku         String?       @db.VarChar(64)
+  /// Trustlon Unique Identification Number: the same product everywhere on Trustlon (like an ASIN).
+  tuin        String        @unique @default(dbgenerated("trustlon_tuin()")) @db.VarChar(10)
   rejectionReason  String?            @map("rejection_reason") @db.VarChar(500)
   authenticity     AuthenticityStatus @default(NOT_REQUIRED)
   authenticityNote String?            @map("authenticity_note") @db.VarChar(300)
@@ -120,6 +124,7 @@ model Product {
   @@index([status, salesCount])
   @@index([isBundle, status])
   @@index([categoryId, brand])
+  @@unique([vendorId, sku])
   @@map("products")
 }
 

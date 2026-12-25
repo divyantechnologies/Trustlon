@@ -3,11 +3,11 @@ import { Test } from '@nestjs/testing';
 import { KycStatus, ProductStatus, SubmissionKind, UserRole, VendorStatus } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 import request from 'supertest';
-import { seedHomepage } from '../prisma/seed';
+import { seedHomepage } from '../prisma/seeds/seed';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
-import { currentStep, totpCode } from '../src/utils/security/totp';
-import { PrismaService } from '../src/database/prisma.service';
+import { currentStep, totpCode } from '../src/infrastructure/security/totp';
+import { PrismaService } from '../src/infrastructure/database/prisma.service';
 import { adminToken } from './admin-session';
 
 const PASSWORD = 'Trustlon123';

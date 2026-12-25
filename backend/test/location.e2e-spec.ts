@@ -2,10 +2,10 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import * as bcrypt from 'bcryptjs';
 import request from 'supertest';
-import { seedHomepage } from '../prisma/seed';
+import { seedHomepage } from '../prisma/seeds/seed';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
-import { PrismaService } from '../src/database/prisma.service';
+import { PrismaService } from '../src/infrastructure/database/prisma.service';
 
 const PASSWORD = 'Trustlon123';
 

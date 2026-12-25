@@ -1,75 +1,94 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
-import { ReturnsModule } from '../orders/returns/returns.module';
-import { WalletModule } from '../users/wallet/wallet.module';
-import { AdminCatalogController } from './catalog/catalog.controller';
-import { AdminCatalogService } from './catalog/catalog.service';
-import { AdminContentController } from './content/content.controller';
-import { AdminContentService } from './content/content.service';
-import { AdminCustomersController } from './customers/customers.controller';
-import { AdminCustomersService } from './customers/customers.service';
-import { DashboardController } from './dashboard/dashboard.controller';
-import { DashboardService } from './dashboard/dashboard.service';
-import { AdminFinanceController } from './finance/finance.controller';
-import { AdminFinanceService } from './finance/finance.service';
+import { NotificationsModule } from '../../infrastructure/notifications/notifications.module';
+import { ReturnsModule } from '../orders/returns.module';
+import { WalletModule } from '../users/wallet.module';
+import { AdminCatalogController } from '../catalog/controllers/admin-catalog.controller';
+import { AdminCatalogService } from '../catalog/services/admin-catalog.service';
+import { AdminContentController } from '../site/controllers/admin-content.controller';
+import { AdminContentService } from '../site/services/admin-content.service';
+import { AdminCustomersController } from '../users/controllers/admin-customers.controller';
+import { AdminCustomersService } from '../users/services/admin-customers.service';
+import { DashboardController } from '../platform/controllers/admin-dashboard.controller';
+import { DashboardService } from '../platform/services/dashboard.service';
+import { AdminFinanceController } from '../finance/controllers/admin-finance.controller';
+import { AdminFinanceService } from '../finance/services/admin-finance.service';
 import {
   AdminTicketsController,
   FinanceOpsController,
   PurchaseOrdersController,
   TrustOpsController,
-} from './operations/operations.controller';
-import { FinanceOpsService } from './operations/finance-ops.service';
-import { PurchaseOrdersService } from './operations/purchase-orders.service';
-import { AdminTicketsService } from './operations/tickets.service';
-import { TrustOpsService } from './operations/trust-ops.service';
+} from '../platform/controllers/admin-operations.controller';
+import { FinanceOpsService } from '../finance/services/finance-ops.service';
+import { PurchaseOrdersService } from '../platform/services/purchase-orders.service';
+import { AdminTicketsService } from '../support/services/tickets.service';
+import { TrustOpsService } from '../trust/services/trust-ops.service';
 import {
   CounterfeitController,
   CounterfeitReportController,
   CsatFeedbackController,
   FinanceDeskController,
   SupportOpsController,
-} from './support-ops/support-ops.controller';
-import { CallsCsatService } from './support-ops/calls-csat.service';
-import { CodBankService } from './support-ops/cod-bank.service';
-import { FinanceAutomationService } from './support-ops/automation.service';
-import { CounterfeitService } from './support-ops/counterfeit.service';
-import { WriteOffsService } from './support-ops/writeoffs.service';
-import { JournalsService } from './support-ops/journals.service';
-import { PayoutsService } from './support-ops/payouts.service';
-import { ReassignmentService } from './support-ops/reassignment.service';
-import { SupportToolsService } from './support-ops/tools.service';
-import { SupportOpsService } from './support-ops/support-ops.service';
-import { AdminOrdersController } from './orders/orders.controller';
-import { AdminOrdersService } from './orders/orders.service';
+} from '../support/controllers/admin-support-ops.controller';
+import { CallsCsatService } from '../support/services/calls-csat.service';
+import { CodBankService } from '../finance/services/cod-bank.service';
+import { FinanceAutomationService } from '../support/services/automation.service';
+import { CounterfeitService } from '../trust/services/counterfeit.service';
+import { WriteOffsService } from '../finance/services/writeoffs.service';
+import { JournalsService } from '../finance/services/journals.service';
+import { PayoutsService } from '../finance/services/payouts.service';
+import { ReassignmentService } from '../orders/services/reassignment.service';
+import { SupportToolsService } from '../support/services/tools.service';
+import { SupportOpsService } from '../support/services/support-ops.service';
+import { LogisticsController } from '../logistics/controllers/logistics.controller';
+import { CodService } from '../logistics/services/cod.service';
+import { SelfShipAdminController, SellerSelfShipController } from '../logistics/controllers/self-ship.controller';
+import { SelfShipService } from '../logistics/services/self-ship.service';
+import { OrdersModule } from '../orders/orders.module';
+import { FulfilmentBadgesController, FulfilmentController } from '../logistics/controllers/fulfilment.controller';
+import { FulfilmentEngineService } from '../logistics/services/fulfilment-engine.service';
+import { FulfilmentService } from '../logistics/services/fulfilment.service';
+import { StockInsightsService } from '../logistics/services/stock-insights.service';
+import { CouriersService } from '../logistics/services/couriers.service';
+import { DispatchService } from '../logistics/services/dispatch.service';
+import { ReturnsOpsService } from '../logistics/services/returns-ops.service';
+import { ShipmentsService } from '../logistics/services/shipments.service';
+import { CourierWebhookController, ShippingController } from '../logistics/controllers/shipping.controller';
+import { InboundService } from '../logistics/services/inbound.service';
+import { InventoryService } from '../logistics/services/inventory.service';
+import { OutboundService } from '../logistics/services/outbound.service';
+import { WarehousesService } from '../logistics/services/warehouses.service';
+import { AdminOrdersController } from '../orders/controllers/admin-orders.controller';
+import { AdminOrdersService } from '../orders/services/admin-orders.service';
 import {
   AccessController,
   ApprovalsController,
   GovernanceController,
   OrganizationsController,
-} from './platform/platform.controller';
-import { AccessService } from './platform/access.service';
-import { ApprovalsService } from './platform/approvals.service';
-import { GovernanceService } from './platform/governance.service';
-import { OrganizationsService } from './platform/organizations.service';
-import { AdminProductsController } from './products/products.controller';
-import { AdminCatalogBulkService } from './products/bulk.service';
-import { AdminProductsService } from './products/products.service';
-import { AdminReturnsController } from './returns/returns.controller';
-import { AdminReturnsService } from './returns/returns.service';
-import { AdminSettingsController } from './settings/settings.controller';
-import { AdminStaffController } from './staff/staff.controller';
-import { AdminStaffService } from './staff/staff.service';
-import { AdminTrustController, ReportsController } from './trust/trust.controller';
-import { AdminTrustService } from './trust/trust.service';
-import { AdminVendorsController } from './vendors/vendors.controller';
-import { AdminVendorsService } from './vendors/vendors.service';
+} from '../platform/controllers/admin-platform.controller';
+import { AccessService } from '../platform/services/access.service';
+import { ApprovalsService } from '../platform/services/approvals.service';
+import { GovernanceService } from '../platform/services/governance.service';
+import { OrganizationsService } from '../platform/services/organizations.service';
+import { AdminProductsController } from '../catalog/controllers/admin-products.controller';
+import { AdminCatalogBulkService } from '../catalog/services/admin-products-bulk.service';
+import { AdminProductsService } from '../catalog/services/admin-products.service';
+import { AdminReturnsController } from '../orders/controllers/admin-returns.controller';
+import { AdminReturnsService } from '../orders/services/admin-returns.service';
+import { AdminSettingsController } from '../platform/controllers/admin-settings.controller';
+import { AdminStaffController } from '../platform/controllers/admin-staff.controller';
+import { AdminStaffService } from '../platform/services/staff.service';
+import { AdminTrustController, ReportsController } from '../trust/controllers/admin-trust.controller';
+import { AdminTrustService } from '../trust/services/admin-trust.service';
+import { AdminVendorsController } from '../vendors/controllers/admin-vendors.controller';
+import { AdminVendorsService } from '../vendors/services/admin-vendors.service';
 
 /**
  * The admin panel API (spec section 5): every route needs a staff session that passed
  * two-factor sign-in, a permission from the role matrix, and writes the audit log.
  */
 @Module({
-  imports: [AuthModule, WalletModule, ReturnsModule],
+  imports: [AuthModule, WalletModule, ReturnsModule, NotificationsModule, OrdersModule],
   controllers: [
     DashboardController,
     AdminVendorsController,
@@ -97,6 +116,13 @@ import { AdminVendorsService } from './vendors/vendors.service';
     CsatFeedbackController,
     CounterfeitController,
     CounterfeitReportController,
+    LogisticsController,
+    ShippingController,
+    CourierWebhookController,
+    FulfilmentController,
+    FulfilmentBadgesController,
+    SelfShipAdminController,
+    SellerSelfShipController,
   ],
   providers: [
     DashboardService,
@@ -129,6 +155,19 @@ import { AdminVendorsService } from './vendors/vendors.service';
     CounterfeitService,
     WriteOffsService,
     FinanceAutomationService,
+    WarehousesService,
+    InboundService,
+    InventoryService,
+    OutboundService,
+    ShipmentsService,
+    CouriersService,
+    DispatchService,
+    ReturnsOpsService,
+    FulfilmentEngineService,
+    StockInsightsService,
+    FulfilmentService,
+    CodService,
+    SelfShipService,
   ],
 })
 export class AdminModule {}

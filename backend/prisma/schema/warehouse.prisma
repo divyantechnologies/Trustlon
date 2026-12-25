@@ -1,0 +1,297 @@
+/// Warehouse and Logistics panel (Module 5): warehouses, bins, stock lots, inbound receipts,
+/// cycle counts, stock adjustments and outbound pick lists with packages.
+
+enum BinKind {
+  RECEIVING
+  STORAGE
+  PICK
+  QUARANTINE
+  DISPATCH
+}
+
+enum StockLotStatus {
+  AVAILABLE
+  QUALITY_HOLD
+  QUARANTINE
+  RECALL_HOLD
+}
+
+enum InboundStatus {
+  EXPECTED
+  RECEIVING
+  RECEIVED
+  PUT_AWAY
+  CANCELLED
+}
+
+enum InboundSource {
+  FACTORY
+  SUPPLIER
+  TRANSFER
+  RETURN
+}
+
+enum QcStatus {
+  PENDING
+  PASSED
+  HELD
+  REJECTED
+}
+
+enum AdjustmentStatus {
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+}
+
+enum PickStatus {
+  OPEN
+  PICKING
+  PICKED
+  PACKED
+  DISPATCHED
+  CANCELLED
+}
+
+/// A brand's warehouse. organizationId is the brand organization it belongs to.
+model Warehouse {
+  id             String   @id @default(uuid()) @db.Uuid
+  code           String   @unique @db.VarChar(12)
+  name           String   @db.VarChar(120)
+  organizationId String?  @map("organization_id") @db.Uuid
+  address        String?  @db.VarChar(300)
+  city           String?  @db.VarChar(80)
+  pincode        String?  @db.VarChar(6)
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  bins     Bin[]
+  lots     StockLot[]
+  receipts InboundReceipt[]
+  shipments Shipment[]
+  picks    PickList[]
+
+  @@map("warehouses")
+}
+
+/// A storage location, e.g. "A-01-03" (aisle, rack, level).
+model Bin {
+  id          String   @id @default(uuid()) @db.Uuid
+  warehouseId String   @map("warehouse_id") @db.Uuid
+  code        String   @db.VarChar(20)
+  zone        String   @db.VarChar(20)
+  kind        BinKind  @default(STORAGE)
+  /// Most units the bin should hold; empty = no limit.
+  capacity    Int?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  warehouse Warehouse  @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  lots      StockLot[]
+
+  @@unique([warehouseId, code])
+  @@map("bins")
+}
+
+/// Units of one product and batch sitting in one bin.
+model StockLot {
+  id          String         @id @default(uuid()) @db.Uuid
+  /// Printed on the lot label and scanned when picking, e.g. "LOT-7F3K2Q".
+  lotCode     String         @unique @map("lot_code") @db.VarChar(20)
+  warehouseId String         @map("warehouse_id") @db.Uuid
+  binId       String         @map("bin_id") @db.Uuid
+  productId   String?        @map("product_id") @db.Uuid
+  productName String         @map("product_name") @db.VarChar(200)
+  batch       String?        @db.VarChar(60)
+  expiryOn    DateTime?      @map("expiry_on") @db.Date
+  quantity    Int
+  status      StockLotStatus @default(AVAILABLE)
+  holdReason  String?        @map("hold_reason") @db.VarChar(300)
+  createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+
+  warehouse Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  bin       Bin       @relation(fields: [binId], references: [id])
+
+  @@index([warehouseId, productId, status])
+  @@index([binId])
+  @@index([expiryOn])
+  @@map("stock_lots")
+}
+
+/// Every change to a lot, with its reason (the stock ledger).
+model StockMovement {
+  id          String   @id @default(uuid()) @db.Uuid
+  warehouseId String   @map("warehouse_id") @db.Uuid
+  lotId       String?  @map("lot_id") @db.Uuid
+  /// RECEIVE, PUTAWAY, PICK, ADJUST, HOLD, RELEASE, DISPATCH
+  kind        String   @db.VarChar(12)
+  quantity    Int
+  fromBin     String?  @map("from_bin") @db.VarChar(20)
+  toBin       String?  @map("to_bin") @db.VarChar(20)
+  reference   String?  @db.VarChar(40)
+  note        String?  @db.VarChar(300)
+  actorId     String?  @map("actor_id") @db.Uuid
+  actorName   String?  @map("actor_name") @db.VarChar(100)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([warehouseId, createdAt])
+  @@index([lotId])
+  @@map("stock_movements")
+}
+
+/// Goods expected from a factory, supplier or another warehouse, and their goods receipt (GRN).
+model InboundReceipt {
+  id            String        @id @default(uuid()) @db.Uuid
+  receiptNumber String        @unique @map("receipt_number") @db.VarChar(20)
+  warehouseId   String        @map("warehouse_id") @db.Uuid
+  source        InboundSource @default(SUPPLIER)
+  supplierName  String        @map("supplier_name") @db.VarChar(160)
+  reference     String?       @db.VarChar(60)
+  expectedOn    DateTime      @map("expected_on") @db.Date
+  status        InboundStatus @default(EXPECTED)
+  note          String?       @db.VarChar(500)
+  createdByName String?       @map("created_by_name") @db.VarChar(100)
+  receivedAt    DateTime?     @map("received_at")
+  receivedBy    String?       @map("received_by") @db.VarChar(100)
+  putAwayAt     DateTime?     @map("put_away_at")
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  warehouse Warehouse     @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  lines     InboundLine[]
+
+  @@index([warehouseId, status, expectedOn])
+  @@map("inbound_receipts")
+}
+
+model InboundLine {
+  id           String    @id @default(uuid()) @db.Uuid
+  receiptId    String    @map("receipt_id") @db.Uuid
+  productId    String?   @map("product_id") @db.Uuid
+  productName  String    @map("product_name") @db.VarChar(200)
+  batch        String?   @db.VarChar(60)
+  expiryOn     DateTime? @map("expiry_on") @db.Date
+  expectedQty  Int       @map("expected_qty")
+  receivedQty  Int       @default(0) @map("received_qty")
+  damagedQty   Int       @default(0) @map("damaged_qty")
+  qcStatus     QcStatus  @default(PENDING) @map("qc_status")
+  qcNote       String?   @map("qc_note") @db.VarChar(300)
+  /// The lot made when the line was received.
+  lotId        String?   @map("lot_id") @db.Uuid
+
+  receipt InboundReceipt @relation(fields: [receiptId], references: [id], onDelete: Cascade)
+
+  @@index([receiptId])
+  @@map("inbound_lines")
+}
+
+/// A count of one bin; differences become stock adjustment requests.
+model CycleCount {
+  id          String   @id @default(uuid()) @db.Uuid
+  warehouseId String   @map("warehouse_id") @db.Uuid
+  binId       String   @map("bin_id") @db.Uuid
+  binCode     String   @map("bin_code") @db.VarChar(20)
+  /// Lines: [{ lotId, lotCode, productName, expected, counted }]
+  lines       Json
+  variance    Int      @default(0)
+  countedBy   String?  @map("counted_by") @db.VarChar(100)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([warehouseId, createdAt])
+  @@map("cycle_counts")
+}
+
+/// A change to stock that a warehouse manager approves (maker-checker, policy "stock.adjustment").
+model StockAdjustment {
+  id              String           @id @default(uuid()) @db.Uuid
+  warehouseId     String           @map("warehouse_id") @db.Uuid
+  lotId           String           @map("lot_id") @db.Uuid
+  lotCode         String           @map("lot_code") @db.VarChar(20)
+  productName     String           @map("product_name") @db.VarChar(200)
+  /// Units added (positive) or removed (negative).
+  delta           Int
+  reason          String           @db.VarChar(300)
+  /// MANUAL or COUNT
+  source          String           @default("MANUAL") @db.VarChar(8)
+  status          AdjustmentStatus @default(PENDING_APPROVAL)
+  requestedById   String?          @map("requested_by_id") @db.Uuid
+  requestedByName String?          @map("requested_by_name") @db.VarChar(100)
+  decidedAt       DateTime?        @map("decided_at")
+  createdAt       DateTime         @default(now()) @map("created_at")
+
+  @@index([warehouseId, status])
+  @@map("stock_adjustments")
+}
+
+/// Work to pick and pack: a brand-direct order or a partner's purchase order.
+model PickList {
+  id           String     @id @default(uuid()) @db.Uuid
+  pickNumber   String     @unique @map("pick_number") @db.VarChar(20)
+  warehouseId  String     @map("warehouse_id") @db.Uuid
+  /// ORDER (a sub-order) or PO (a purchase order).
+  sourceType   String     @map("source_type") @db.VarChar(6)
+  sourceId     String     @map("source_id") @db.Uuid
+  sourceNumber String     @map("source_number") @db.VarChar(30)
+  shipTo       String?    @map("ship_to") @db.VarChar(200)
+  valuePaise   Int        @default(0) @map("value_paise")
+  status       PickStatus @default(OPEN)
+  ewayBill     String?    @map("eway_bill") @db.VarChar(20)
+  pickerName   String?    @map("picker_name") @db.VarChar(100)
+  pickedAt     DateTime?  @map("picked_at")
+  packedAt     DateTime?  @map("packed_at")
+  dispatchedAt DateTime?  @map("dispatched_at")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  warehouse Warehouse  @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  lines     PickLine[]
+  packages  Package[]
+
+  @@index([sourceType, sourceId])
+  @@index([warehouseId, status, createdAt])
+  @@map("pick_lists")
+}
+
+model PickLine {
+  id          String  @id @default(uuid()) @db.Uuid
+  pickListId  String  @map("pick_list_id") @db.Uuid
+  productId   String? @map("product_id") @db.Uuid
+  productName String  @map("product_name") @db.VarChar(200)
+  /// Lot chosen first-expiry-first-out; empty when nothing was in stock.
+  lotId       String? @map("lot_id") @db.Uuid
+  lotCode     String? @map("lot_code") @db.VarChar(20)
+  binCode     String? @map("bin_code") @db.VarChar(20)
+  quantity    Int
+  pickedQty   Int     @default(0) @map("picked_qty")
+
+  pickList PickList @relation(fields: [pickListId], references: [id], onDelete: Cascade)
+
+  @@index([pickListId])
+  @@map("pick_lines")
+}
+
+/// A packed case or pallet with its GS1 SSCC (18 digits) for the label.
+model Package {
+  id         String   @id @default(uuid()) @db.Uuid
+  pickListId String   @map("pick_list_id") @db.Uuid
+  sscc       String   @unique @db.VarChar(18)
+  /// CASE or PALLET
+  kind       String   @db.VarChar(6)
+  units      Int
+  weightGrams Int?    @map("weight_grams")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  pickList PickList @relation(fields: [pickListId], references: [id], onDelete: Cascade)
+
+  @@index([pickListId])
+  @@map("packages")
+}
+
+/// Running number for SSCC serials.
+model SsccCounter {
+  id   String @id @default("default") @db.VarChar(20)
+  next BigInt @default(1)
+
+  @@map("sscc_counter")
+}

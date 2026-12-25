@@ -209,9 +209,12 @@ model SubOrder {
   refundPaise         Int            @default(0) @map("refund_paise")
   refundReference     String?        @map("refund_reference") @db.VarChar(80)
   refundedAt          DateTime?      @map("refunded_at")
+  /// Who packs and ships: a Trustlon warehouse, or the seller (self-ship).
+  fulfilledBy         FulfilledBy    @default(TRUSTLON) @map("fulfilled_by")
   createdAt           DateTime       @default(now()) @map("created_at")
   updatedAt           DateTime       @updatedAt @map("updated_at")
 
+  sellerShipment SellerShipment?
   order   Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
   vendor  Vendor          @relation(fields: [vendorId], references: [id])
   items   OrderItem[]
@@ -220,6 +223,7 @@ model SubOrder {
 
   @@index([orderId])
   @@index([vendorId, status])
+  @@index([fulfilledBy, status])
   @@map("sub_orders")
 }
 

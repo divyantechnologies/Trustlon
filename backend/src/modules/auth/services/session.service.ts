@@ -7,9 +7,9 @@ import {
   ACCESS_TOKEN_AUDIENCE,
   AccessTokenPayload,
   VERIFICATION_TOKEN_AUDIENCE,
-} from '../../../middlewares/auth/auth-user';
+} from '../../../common/auth/auth-user';
 import { Env } from '../../../config/env';
-import { PrismaService } from '../../../database/prisma.service';
+import { PrismaService } from '../../../infrastructure/database/prisma.service';
 import { MESSAGES, REFRESH_REUSE_GRACE_SECONDS } from '../auth.constants';
 
 export interface RequestMeta {

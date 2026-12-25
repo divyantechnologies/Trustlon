@@ -1,0 +1,133 @@
+/* Warehouse and Logistics, part 3: Fulfilled by Trustlon (multi-channel fulfilment, like Amazon
+   MCF), product fulfilment badges with expiry, store stock sync, and cash-on-delivery tracking. */
+
+enum FulfilmentChannel {
+  OWN_WEBSITE
+  AMAZON
+  FLIPKART
+  MEESHO
+  OFFLINE
+  OTHER
+}
+
+enum FulfilmentSpeed {
+  STANDARD
+  EXPEDITED
+  PRIORITY
+}
+
+enum FulfilmentStatus {
+  /// Waiting for stock or a check.
+  ON_HOLD
+  /// Stock is set aside; the warehouse will pick it.
+  PROCESSING
+  /// No warehouse has enough stock.
+  UNFULFILLABLE
+  SHIPPED
+  DELIVERED
+  /// Came back to the warehouse undelivered.
+  RETURNED
+  CANCELLED
+}
+
+enum BadgeStatus {
+  ACTIVE
+  NOT_APPLICABLE
+  EXPIRED
+}
+
+enum CodStatus {
+  /// Prepaid: nothing to collect.
+  NONE
+  /// Cash to collect at the door.
+  PENDING
+  /// The courier or rider has the cash.
+  COLLECTED
+  /// The cash reached Trustlon's bank.
+  REMITTED
+}
+
+/// An order from another sales channel that Trustlon ships from the brand's stock in its warehouses.
+model FulfilmentOrder {
+  id              String            @id @default(uuid()) @db.Uuid
+  orderNumber     String            @unique @map("order_number") @db.VarChar(24)
+  organizationId  String            @map("organization_id") @db.Uuid
+  channel         FulfilmentChannel
+  channelOrderRef String            @map("channel_order_ref") @db.VarChar(60)
+  speed           FulfilmentSpeed   @default(STANDARD)
+  status          FulfilmentStatus
+  /// PREPAID (paid online on the channel) or COD.
+  paymentMode     String            @map("payment_mode") @db.VarChar(7)
+  codPaise        Int               @default(0) @map("cod_paise")
+  valuePaise      Int               @default(0) @map("value_paise")
+  /// Trustlon's fulfilment fee: per order, per unit and speed; shipping is added when booked.
+  feePaise        Int               @default(0) @map("fee_paise")
+  warehouseId     String?           @map("warehouse_id") @db.Uuid
+  shipToName      String            @map("ship_to_name") @db.VarChar(100)
+  shipToPhone     String            @map("ship_to_phone") @db.VarChar(20)
+  shipToLine1     String            @map("ship_to_line1") @db.VarChar(200)
+  shipToLine2     String?           @map("ship_to_line2") @db.VarChar(200)
+  shipToCity      String            @map("ship_to_city") @db.VarChar(80)
+  shipToState     String            @map("ship_to_state") @db.VarChar(60)
+  shipToPincode   String            @map("ship_to_pincode") @db.Char(6)
+  holdReason      String?           @map("hold_reason") @db.VarChar(300)
+  cancelReason    String?           @map("cancel_reason") @db.VarChar(300)
+  createdByName   String?           @map("created_by_name") @db.VarChar(100)
+  shippedAt       DateTime?         @map("shipped_at")
+  deliveredAt     DateTime?         @map("delivered_at")
+  createdAt       DateTime          @default(now()) @map("created_at")
+  updatedAt       DateTime          @updatedAt @map("updated_at")
+
+  lines FulfilmentLine[]
+
+  @@unique([organizationId, channel, channelOrderRef])
+  @@index([status, createdAt])
+  @@index([warehouseId, status])
+  @@map("fulfilment_orders")
+}
+
+model FulfilmentLine {
+  id             String @id @default(uuid()) @db.Uuid
+  orderId        String @map("order_id") @db.Uuid
+  productId      String @map("product_id") @db.Uuid
+  productName    String @map("product_name") @db.VarChar(200)
+  quantity       Int
+  unitPricePaise Int    @default(0) @map("unit_price_paise")
+
+  order FulfilmentOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@index([productId])
+  @@map("fulfilment_lines")
+}
+
+/// A product stocked in Trustlon warehouses: whether its store stock follows the warehouse.
+model FulfilmentSku {
+  productId       String    @id @map("product_id") @db.Uuid
+  syncEnabled     Boolean   @default(true) @map("sync_enabled")
+  /// Units kept back from the store, so a miscount never oversells.
+  safetyStock     Int       @default(0) @map("safety_stock")
+  lastSyncedStock Int?      @map("last_synced_stock")
+  lastSyncedAt    DateTime? @map("last_synced_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  @@map("fulfilment_skus")
+}
+
+/// A fulfilment badge on a product (Fulfilled by Trustlon, fast delivery…) and whether it still applies.
+model ProductBadge {
+  id          String      @id @default(uuid()) @db.Uuid
+  productId   String      @map("product_id") @db.Uuid
+  /// FULFILLED_BY_TRUSTLON, FAST_DELIVERY, COD_AVAILABLE, FRESH_STOCK or VERIFIED_AUTHENTIC.
+  badge       String      @db.VarChar(30)
+  status      BadgeStatus
+  reason      String      @db.VarChar(200)
+  validUntil  DateTime?   @map("valid_until")
+  activatedAt DateTime?   @map("activated_at")
+  expiredAt   DateTime?   @map("expired_at")
+  checkedAt   DateTime    @map("checked_at")
+
+  @@unique([productId, badge])
+  @@index([badge, status])
+  @@map("product_badges")
+}
