@@ -41,11 +41,22 @@ export function UiMotion() {
     };
     // Wait a frame so the page has its sections.
     timer = window.setTimeout(run, 60);
+    // Noir: a soft gold spotlight follows the pointer across product cards.
+    const onMove = (e: PointerEvent) => {
+      if (root.dataset.uiStyle !== 'noir' || e.pointerType !== 'mouse') return;
+      const card = (e.target as HTMLElement | null)?.closest?.<HTMLElement>('[data-part="product-card"]');
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      card.style.setProperty('--my', `${e.clientY - r.top}px`);
+    };
+    document.addEventListener('pointermove', onMove, { passive: true });
     const mo = new MutationObserver(run);
     mo.observe(root, { attributes: true, attributeFilter: ['data-ui-style'] });
     return () => {
       window.clearTimeout(timer);
       mo.disconnect();
+      document.removeEventListener('pointermove', onMove);
       clear();
     };
   }, [pathname]);

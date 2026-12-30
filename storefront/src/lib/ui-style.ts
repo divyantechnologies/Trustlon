@@ -1,4 +1,4 @@
-/** Storefront UI styles: shape, type, buttons, popups and motion (see styles/ui-styles.css). */
+/** Storefront UI styles: shape, type, buttons, popups and motion (see styles/ui-styles.css). Noir is dark. */
 export const UI_STYLES = [
   {
     slug: 'atelier',
@@ -17,6 +17,18 @@ export const UI_STYLES = [
     name: 'Swift',
     note: 'Crisp marketplace pro: dense, quick, clear states',
     fonts: 'family=Inter:wght@400;500;600;700',
+  },
+  {
+    slug: 'noir',
+    name: 'Noir',
+    note: 'Dark luxury: black and gold, spotlight cards, Bodoni type',
+    fonts: 'family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600&family=Manrope:wght@400;500;600;700',
+  },
+  {
+    slug: 'bloom',
+    name: 'Bloom',
+    note: 'Organic eco: leaf shapes, soft colour washes, gentle bounce',
+    fonts: 'family=Fraunces:opsz,wght,SOFT@9..144,500..600,100&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600',
   },
 ] as const;
 
