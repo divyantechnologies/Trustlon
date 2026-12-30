@@ -13,6 +13,7 @@ export function HeroBannerCarousel() {
   const banner = banners[Math.min(index, banners.length - 1)];
   return (
     <section
+      data-part="hero"
       aria-label="Featured campaigns"
       aria-roledescription="carousel"
       className="relative overflow-hidden rounded-lg bg-navy text-white"

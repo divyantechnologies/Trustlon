@@ -41,14 +41,51 @@ function apply(choice: Choice) {
  * Floating "Theme" button for reviewing the five design themes on the real apps. The choice is
  * kept per browser and carried to the other Trustlon apps (links to carryTo get ?theme=).
  */
-export function ThemePicker({ carryTo = [] }: { carryTo?: string[] }) {
+export interface UiStyleOption {
+  slug: string;
+  name: string;
+  note: string;
+  fonts: string;
+}
+
+const UI_KEY = 'trustlon.ui';
+
+function applyUi(slug: string, styles: readonly UiStyleOption[]) {
+  const root = document.documentElement;
+  const style = styles.find((s) => s.slug === slug);
+  let link = document.getElementById('tl-ui-fonts') as HTMLLinkElement | null;
+  if (!style) {
+    root.removeAttribute('data-ui-style');
+    link?.remove();
+    return;
+  }
+  root.setAttribute('data-ui-style', style.slug);
+  if (!link) {
+    link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.id = 'tl-ui-fonts';
+    document.head.appendChild(link);
+  }
+  link.href = `https://fonts.googleapis.com/css2?${style.fonts}&display=swap`;
+}
+
+export function ThemePicker({
+  carryTo = [],
+  uiStyles,
+}: {
+  carryTo?: string[];
+  /** Optional UI styles (shape, type and motion) offered under the colour themes. */
+  uiStyles?: readonly UiStyleOption[];
+}) {
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState<Choice>('default');
+  const [ui, setUi] = useState('default');
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const attr = document.documentElement.getAttribute('data-trustlon-theme');
     setCurrent(attr && attr in TRUSTLON_THEMES ? (attr as Choice) : 'default');
+    setUi(document.documentElement.getAttribute('data-ui-style') ?? 'default');
   }, []);
 
   useEffect(() => {
@@ -68,6 +105,8 @@ export function ThemePicker({ carryTo = [] }: { carryTo?: string[] }) {
       const url = new URL(a.href);
       if (url.origin === location.origin || !origins.includes(url.origin)) return;
       url.searchParams.set('theme', theme);
+      const style = document.documentElement.getAttribute('data-ui-style');
+      if (style) url.searchParams.set('ui', style);
       a.href = url.toString();
     };
     document.addEventListener('click', onClick, true);
@@ -99,6 +138,16 @@ export function ThemePicker({ carryTo = [] }: { carryTo?: string[] }) {
     setOpen(false);
   };
 
+  const chooseUi = (slug: string) => {
+    applyUi(slug, uiStyles ?? []);
+    try {
+      localStorage.setItem(UI_KEY, slug);
+    } catch {
+      /* private mode */
+    }
+    setUi(slug);
+  };
+
   const choices: Array<[Choice, string]> = [
     ['default', 'Current look'],
     ...Object.entries(TRUSTLON_THEMES).map(
@@ -117,7 +166,9 @@ export function ThemePicker({ carryTo = [] }: { carryTo?: string[] }) {
           aria-label="Design theme"
           style={{
             marginBottom: 8,
-            width: 248,
+            width: 272,
+            maxHeight: 'calc(100dvh - 96px)',
+            overflowY: 'auto',
             background: '#FFFFFF',
             color: '#1A1B2E',
             border: '1px solid #E6E3DE',
@@ -161,6 +212,43 @@ export function ThemePicker({ carryTo = [] }: { carryTo?: string[] }) {
               {current === slug && <span aria-hidden="true">✓</span>}
             </button>
           ))}
+          {uiStyles && uiStyles.length > 0 && (
+            <>
+              <div style={{ fontSize: 12, fontWeight: 600, color: '#5F5B58', padding: '10px 10px 6px', borderTop: '1px solid #E6E3DE', marginTop: 6 }}>
+                UI style
+              </div>
+              {[{ slug: 'default', name: 'Current UI', note: 'Today’s shapes and motion', fonts: '' }, ...uiStyles].map((style) => (
+                <button
+                  key={style.slug}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={ui === style.slug}
+                  onClick={() => chooseUi(style.slug)}
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'flex-start',
+                    gap: 2,
+                    width: '100%',
+                    minHeight: 44,
+                    padding: '8px 10px',
+                    border: 0,
+                    borderRadius: 10,
+                    background: ui === style.slug ? '#F3F4FA' : 'transparent',
+                    color: 'inherit',
+                    font: 'inherit',
+                    cursor: 'pointer',
+                    textAlign: 'left',
+                  }}
+                >
+                  <span style={{ fontSize: 14, fontWeight: ui === style.slug ? 600 : 500 }}>
+                    {style.name} {ui === style.slug && <span aria-hidden="true">✓</span>}
+                  </span>
+                  <span style={{ fontSize: 12, color: '#5F5B58' }}>{style.note}</span>
+                </button>
+              ))}
+            </>
+          )}
         </div>
       )}
       <button
@@ -189,7 +277,7 @@ export function ThemePicker({ carryTo = [] }: { carryTo?: string[] }) {
             <span key={c} style={{ width: 8, height: 16, background: c }} />
           ))}
         </span>
-        Theme
+        {uiStyles ? 'Theme & UI' : 'Theme'}
       </button>
     </div>
   );

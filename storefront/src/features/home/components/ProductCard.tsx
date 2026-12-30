@@ -19,7 +19,7 @@ export function ProductCard({
   const saved = home.isWishlisted(product.id);
   const inCart = home.quantityInCart(product.id);
   return (
-    <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-lg border border-slate-200 bg-white transition hover:border-teal/40 hover:shadow-sm">
+    <article data-part="product-card" className="group flex h-full min-w-0 flex-col overflow-hidden rounded-lg border border-slate-200 bg-white transition hover:border-teal/40 hover:shadow-sm">
       <div className="relative bg-navy-50">
         <Link
           href={`/p/${encodeURIComponent(product.slug)}`}
@@ -34,6 +34,7 @@ export function ProductCard({
         </Link>
         <button
           type="button"
+          data-part="quick-view"
           aria-label={`Quick view ${product.name}`}
           onClick={() => home.viewProduct(product)}
           className={cn('absolute bottom-2 left-2 flex min-h-10 items-center gap-1 rounded-full bg-white/95 px-3 text-xs font-medium text-navy shadow-sm hover:bg-white', focusRing)}
@@ -79,6 +80,7 @@ export function ProductCard({
           )}
         </div>
         <Link
+          data-part="card-title"
           href={`/p/${encodeURIComponent(product.slug)}`}
           className={cn(
             'mb-3 min-h-10 rounded text-left text-sm font-medium leading-5 hover:text-teal-600',
@@ -88,7 +90,9 @@ export function ProductCard({
           {product.name}
         </Link>
         <div className="mb-3 flex flex-wrap items-baseline gap-2">
-          <span className="text-lg font-semibold">{formatPrice(product.pricePaise)}</span>
+          <span data-part="price" className="text-lg font-semibold">
+            {formatPrice(product.pricePaise)}
+          </span>
           {product.mrpPaise > product.pricePaise && (
             <del className="text-xs text-slate-500">{formatPrice(product.mrpPaise)}</del>
           )}
@@ -104,6 +108,7 @@ export function ProductCard({
         <div className="mt-auto">
           <Button
             variant="secondary"
+            data-role="add-to-cart"
             disabled={!product.inStock}
             onClick={() => void home.addToCart(product)}
           >

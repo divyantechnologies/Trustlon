@@ -39,6 +39,8 @@ export function Dialog({
   return (
     <dialog
       ref={ref}
+      data-part="dialog"
+      data-variant={variant}
       aria-labelledby={titleId}
       onCancel={onClose}
       onClick={(e) => {
@@ -59,6 +61,7 @@ export function Dialog({
         <button
           type="button"
           onClick={onClose}
+          data-part="dialog-close"
           aria-label="Close dialog"
           className={cn(
             'flex h-11 w-11 items-center justify-center rounded-lg text-2xl hover:bg-navy-50',

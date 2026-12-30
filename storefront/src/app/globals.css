@@ -1,6 +1,7 @@
 @import '@trustlon/design-system/index.css';
 @import '@trustlon/design-system/themes.css';
 @import '@trustlon/design-system/utilities.css';
+@import '../styles/ui-styles.css';
 
 @tailwind base;
 @tailwind components;

@@ -18,6 +18,8 @@ export function Button({
 }: ButtonProps) {
   return (
     <button
+      data-part="btn"
+      data-variant={variant}
       {...props}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
