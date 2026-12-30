@@ -9,6 +9,7 @@ import { useAuth } from '@/features/auth/auth-provider';
 import type { Permission } from '@/features/auth/api';
 import { apiFetch } from '@/lib/http';
 import { humanize } from '@/lib/format';
+import { AppSwitcher } from './AppSwitcher';
 import { BrandLogo } from './BrandLogo';
 import { NAV } from './nav';
 import { NavIcon } from './NavIcon';
@@ -229,8 +230,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     );
   }
 
-  const storefront = process.env.NEXT_PUBLIC_STOREFRONT_URL || 'http://localhost:3000';
-
   return (
     <div className="min-h-dvh bg-cream">
       <a
@@ -348,17 +347,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
           <div className="flex items-center gap-1 text-sm sm:gap-2">
             {can('vendors:view') && <TrustlonIdLookup />}
-            <a
-              href={storefront}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={cn(
-                'hidden rounded-lg px-2 py-1.5 text-teal-600 hover:underline sm:inline',
-                focusRing,
-              )}
-            >
-              View store
-            </a>
+            <AppSwitcher current="admin" role={profile.user.role} />
             <Link
               href="/account"
               className={cn(

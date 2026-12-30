@@ -1,0 +1,41 @@
+/* Clay & Linen: each app gets its own sidebar and accent colour. Set data-app on <html>. */
+:root[data-trustlon-theme="clay-linen"][data-app="storefront"] {
+  --color-panel: #A4462A;
+  --color-panel-deep: #803721;
+  --color-on-panel: #FFFFFF;
+  --color-on-panel-muted: color-mix(in srgb, #FFFFFF 72%, #A4462A);
+  --color-app-accent: #F2C9A8;
+  --color-on-app-accent: #14161A;
+}
+:root[data-trustlon-theme="clay-linen"][data-app="seller"] {
+  --color-panel: #5B3A2E;
+  --color-panel-deep: #472D24;
+  --color-on-panel: #FFFFFF;
+  --color-on-panel-muted: color-mix(in srgb, #FFFFFF 72%, #5B3A2E);
+  --color-app-accent: #E8B48E;
+  --color-on-app-accent: #14161A;
+}
+:root[data-trustlon-theme="clay-linen"][data-app="admin"] {
+  --color-panel: #2E2A28;
+  --color-panel-deep: #24211F;
+  --color-on-panel: #FFFFFF;
+  --color-on-panel-muted: color-mix(in srgb, #FFFFFF 72%, #2E2A28);
+  --color-app-accent: #C9B8A6;
+  --color-on-app-accent: #14161A;
+}
+:root[data-trustlon-theme="clay-linen"][data-app="logistics"] {
+  --color-panel: #6E5118;
+  --color-panel-deep: #563F13;
+  --color-on-panel: #FFFFFF;
+  --color-on-panel-muted: color-mix(in srgb, #FFFFFF 72%, #6E5118);
+  --color-app-accent: #E8C46E;
+  --color-on-app-accent: #14161A;
+}
+:root[data-trustlon-theme="clay-linen"][data-app="support"] {
+  --color-panel: #3D5A6B;
+  --color-panel-deep: #304653;
+  --color-on-panel: #FFFFFF;
+  --color-on-panel-muted: color-mix(in srgb, #FFFFFF 72%, #3D5A6B);
+  --color-app-accent: #B8D2DE;
+  --color-on-app-accent: #14161A;
+}

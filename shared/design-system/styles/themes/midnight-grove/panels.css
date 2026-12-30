@@ -1,0 +1,41 @@
+/* Midnight Grove: each app gets its own sidebar and accent colour. Set data-app on <html>. */
+:root[data-trustlon-theme="midnight-grove"][data-app="storefront"] {
+  --color-panel: #0A100E;
+  --color-panel-deep: #080C0B;
+  --color-on-panel: #FFFFFF;
+  --color-on-panel-muted: color-mix(in srgb, #FFFFFF 72%, #0A100E);
+  --color-app-accent: #7ED3A7;
+  --color-on-app-accent: #14161A;
+}
+:root[data-trustlon-theme="midnight-grove"][data-app="seller"] {
+  --color-panel: #0B111B;
+  --color-panel-deep: #090D15;
+  --color-on-panel: #FFFFFF;
+  --color-on-panel-muted: color-mix(in srgb, #FFFFFF 72%, #0B111B);
+  --color-app-accent: #8FB8F0;
+  --color-on-app-accent: #14161A;
+}
+:root[data-trustlon-theme="midnight-grove"][data-app="admin"] {
+  --color-panel: #110E1A;
+  --color-panel-deep: #0D0B14;
+  --color-on-panel: #FFFFFF;
+  --color-on-panel-muted: color-mix(in srgb, #FFFFFF 72%, #110E1A);
+  --color-app-accent: #C3B4F0;
+  --color-on-app-accent: #14161A;
+}
+:root[data-trustlon-theme="midnight-grove"][data-app="logistics"] {
+  --color-panel: #15100A;
+  --color-panel-deep: #100C08;
+  --color-on-panel: #FFFFFF;
+  --color-on-panel-muted: color-mix(in srgb, #FFFFFF 72%, #15100A);
+  --color-app-accent: #E8B86A;
+  --color-on-app-accent: #14161A;
+}
+:root[data-trustlon-theme="midnight-grove"][data-app="support"] {
+  --color-panel: #170D12;
+  --color-panel-deep: #120A0E;
+  --color-on-panel: #FFFFFF;
+  --color-on-panel-muted: color-mix(in srgb, #FFFFFF 72%, #170D12);
+  --color-app-accent: #F0A3B8;
+  --color-on-app-accent: #14161A;
+}

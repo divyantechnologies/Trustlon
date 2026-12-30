@@ -14,9 +14,12 @@
     "./theme.css": "./styles/tokens/theme.css",
     "./base.css": "./styles/tokens/base.css",
     "./variants.css": "./styles/tokens/variants.css",
+    "./themes.css": "./styles/themes/index.css",
     "./utilities.css": "./styles/utilities.css",
     "./layouts": "./layouts/index.ts",
     "./components": "./components/index.ts",
+    "./themes": "./themes.ts",
+    "./theme-picker": "./components/ThemePicker/index.tsx",
     "./utilities": "./utils/cn.ts"
   },
   "scripts": {

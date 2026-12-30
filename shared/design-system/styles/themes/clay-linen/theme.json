@@ -1,0 +1,59 @@
+{
+  "slug": "clay-linen",
+  "name": "Clay & Linen",
+  "number": 2,
+  "mode": "light",
+  "mood": "Terracotta, linen and sage. Warm, handmade and calm, with low blue light.",
+  "bestFor": "A marketplace for home, craft and handmade goods with a warm, human feel.",
+  "fonts": {
+    "heading": "DM Serif Display",
+    "body": "DM Sans",
+    "googleFontsQuery": "family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600"
+  },
+  "colors": {
+    "bg": "#F6EFE6",
+    "surface": "#FFFBF5",
+    "ink": "#2A1F1A",
+    "muted": "#65564C",
+    "line": "#E6DACB",
+    "primary": "#A4462A",
+    "onPrimary": "#FFFFFF",
+    "accent": "#3D6B5A",
+    "onAccent": "#FFFFFF",
+    "success": "#3D6B5A",
+    "warning": "#8E610C",
+    "danger": "#A3322B"
+  },
+  "panels": {
+    "storefront": {
+      "sidebar": "#A4462A",
+      "onSidebar": "#FFFFFF",
+      "accent": "#F2C9A8",
+      "onAccent": "#14161A"
+    },
+    "seller": {
+      "sidebar": "#5B3A2E",
+      "onSidebar": "#FFFFFF",
+      "accent": "#E8B48E",
+      "onAccent": "#14161A"
+    },
+    "admin": {
+      "sidebar": "#2E2A28",
+      "onSidebar": "#FFFFFF",
+      "accent": "#C9B8A6",
+      "onAccent": "#14161A"
+    },
+    "logistics": {
+      "sidebar": "#6E5118",
+      "onSidebar": "#FFFFFF",
+      "accent": "#E8C46E",
+      "onAccent": "#14161A"
+    },
+    "support": {
+      "sidebar": "#3D5A6B",
+      "onSidebar": "#FFFFFF",
+      "accent": "#B8D2DE",
+      "onAccent": "#14161A"
+    }
+  }
+}

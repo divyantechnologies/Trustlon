@@ -1,0 +1,55 @@
+/* Coastal Calm: theme 03 of 05. Sea teal, misty white and a soft coral. Clean, airy and easy on the eyes all day. */
+:root[data-trustlon-theme="coastal-calm"] {
+  color-scheme: light;
+  --palette-navy-950: #0A444C;
+  --palette-navy-800: #0E5A66;
+  --palette-navy-700: #0E5A66;
+  --palette-navy-600: #2B6E78;
+  --palette-navy-500: #518891;
+  --palette-navy-200: #C7D9DB;
+  --palette-navy-50: #E8F0F0;
+  --palette-white: #FBFDFC;
+  --palette-grey-50: #F1F5F4;
+  --palette-grey-200: #D9E3E2;
+  --palette-grey-300: #BBC7C7;
+  --palette-grey-500: #4C6165;
+  --palette-grey-600: #4C6165;
+  --palette-grey-900: #102A30;
+  --palette-amber-500: #E07A5F;
+  --palette-green-700: #1F7A55;
+  --palette-red-700: #B23A3A;
+  --palette-teal-700: #1D4E89;
+  --color-bg: #F1F5F4;
+  --color-surface: #FBFDFC;
+  --color-text: #102A30;
+  --color-muted: #4C6165;
+  --color-placeholder: #4C6165;
+  --color-border: #D9E3E2;
+  --color-border-strong: #BBC7C7;
+  --color-primary: #0E5A66;
+  --color-primary-hover: #2B6E78;
+  --color-primary-soft: #E8F0F0;
+  --color-on-primary: #FFFFFF;
+  --color-focus: #518891;
+  --color-accent: #E07A5F;
+  --color-success: #1F7A55;
+  --color-error: #B23A3A;
+  --color-warning: #8F5E0A;
+  --color-neutral-soft: #F1F5F4;
+  --color-disabled-bg: #D9E3E2;
+  --color-disabled-text: #4C6165;
+  --color-error-soft: color-mix(in srgb, #B23A3A 12%, #FBFDFC);
+  --color-warning-soft: color-mix(in srgb, #8F5E0A 12%, #FBFDFC);
+  --color-success-soft: color-mix(in srgb, #1F7A55 12%, #FBFDFC);
+  --theme-font-heading: "Outfit", "Segoe UI", system-ui, sans-serif;
+  --theme-font-body: "Manrope", "Segoe UI", system-ui, sans-serif;
+  /* Settings › Theme variables ("r g b"), so older pages follow the theme too */
+  --tl-navy: 10 68 76;
+  --tl-navy-700: 14 90 102;
+  --tl-navy-50: 232 240 240;
+  --tl-teal: 31 122 85;
+  --tl-teal-600: 31 122 85;
+  --tl-teal-50: 225 237 232;
+  --tl-cream: 241 245 244;
+  --tl-logo-accent: 224 122 95;
+}

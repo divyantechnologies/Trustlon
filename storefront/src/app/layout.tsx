@@ -7,6 +7,14 @@ import { loadEnglishContent, loadSiteConfig } from '@/lib/site-config.server';
 import { fontsUrl, themeCss } from '@/lib/theme';
 import { defaultBrandColors } from '@/design-system/tokens';
 import './globals.css';
+import { themeBootScript, trustlonTheme, trustlonThemeFontsUrl } from '@trustlon/design-system/themes';
+import { ThemePicker } from '@trustlon/design-system/theme-picker';
+import { trustlonAppUrls } from '@trustlon/shared/constants';
+
+// One of the five design themes (see shared/design-system/styles/themes). Unset keeps today's look.
+const theme = trustlonTheme(process.env.NEXT_PUBLIC_TRUSTLON_THEME);
+// Floating Theme button for team review; set NEXT_PUBLIC_THEME_PICKER=off to hide it.
+const showThemePicker = process.env.NEXT_PUBLIC_THEME_PICKER !== 'off';
 
 export const metadata: Metadata = {
   title: { default: 'Trustlon', template: '%s | Trustlon' },
@@ -24,8 +32,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const [config, englishContent] = await Promise.all([loadSiteConfig(), loadEnglishContent()]);
 
   return (
-    <html lang="en">
+    <html lang="en" data-app="storefront" data-trustlon-theme={theme} suppressHydrationWarning>
       <head>
+        {theme && <link rel="stylesheet" href={trustlonThemeFontsUrl(theme)} />}
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript() }} />
         {/* Font availability must not block compilation of the root layout. */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -43,6 +53,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </AuthProvider>
           </LanguageProvider>
         </SiteConfigProvider>
+        {showThemePicker && <ThemePicker carryTo={Object.values(trustlonAppUrls())} />}
       </body>
     </html>
   );

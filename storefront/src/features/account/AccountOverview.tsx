@@ -6,6 +6,7 @@ import { Icon, type IconName } from '@/features/home/components/Icon';
 import { formatInternational } from '@/lib/phone';
 import { accountApi } from './api';
 import { OrderCard } from './components/OrderCard';
+import { TrustlonAppsPanel } from './components/TrustlonApps';
 import { Panel, Skeleton } from './components/ui';
 import { formatDate, formatMoney, initials } from './format';
 import type { AccountSummary } from './types';
@@ -241,6 +242,7 @@ export function AccountOverview() {
       ) : (
         <>
           <ProfileSummary summary={summary} />
+          <TrustlonAppsPanel />
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
             <div className="min-w-0 space-y-6">
               <RecentOrders summary={summary} />

@@ -1,0 +1,55 @@
+/* Trustlon Evolved: theme 05 of 05. Today’s navy, teal and cream, refined. Same brand, more polish and a clear colour for each panel. */
+:root[data-trustlon-theme="trustlon-evolved"] {
+  color-scheme: light;
+  --palette-navy-950: #162046;
+  --palette-navy-800: #1E2A5E;
+  --palette-navy-700: #1E2A5E;
+  --palette-navy-600: #394471;
+  --palette-navy-500: #5D668B;
+  --palette-navy-200: #CED0DC;
+  --palette-navy-50: #EDEEF2;
+  --palette-white: #FFFFFF;
+  --palette-grey-50: #F8F7F5;
+  --palette-grey-200: #E6E3DE;
+  --palette-grey-300: #C7C5C4;
+  --palette-grey-500: #5F5B58;
+  --palette-grey-600: #5F5B58;
+  --palette-grey-900: #1A1B2E;
+  --palette-amber-500: #E8A33D;
+  --palette-green-700: #0F7A52;
+  --palette-red-700: #C73A45;
+  --palette-teal-700: #0F766E;
+  --color-bg: #F8F7F5;
+  --color-surface: #FFFFFF;
+  --color-text: #1A1B2E;
+  --color-muted: #5F5B58;
+  --color-placeholder: #5F5B58;
+  --color-border: #E6E3DE;
+  --color-border-strong: #C7C5C4;
+  --color-primary: #1E2A5E;
+  --color-primary-hover: #394471;
+  --color-primary-soft: #EDEEF2;
+  --color-on-primary: #FFFFFF;
+  --color-focus: #5D668B;
+  --color-accent: #E8A33D;
+  --color-success: #0F7A52;
+  --color-error: #C73A45;
+  --color-warning: #9A6414;
+  --color-neutral-soft: #F8F7F5;
+  --color-disabled-bg: #E6E3DE;
+  --color-disabled-text: #5F5B58;
+  --color-error-soft: color-mix(in srgb, #C73A45 12%, #FFFFFF);
+  --color-warning-soft: color-mix(in srgb, #9A6414 12%, #FFFFFF);
+  --color-success-soft: color-mix(in srgb, #0F7A52 12%, #FFFFFF);
+  --theme-font-heading: "Sora", "Segoe UI", system-ui, sans-serif;
+  --theme-font-body: "Figtree", "Segoe UI", system-ui, sans-serif;
+  /* Settings › Theme variables ("r g b"), so older pages follow the theme too */
+  --tl-navy: 22 32 70;
+  --tl-navy-700: 30 42 94;
+  --tl-navy-50: 237 238 242;
+  --tl-teal: 15 122 82;
+  --tl-teal-600: 15 122 82;
+  --tl-teal-50: 226 239 234;
+  --tl-cream: 248 247 245;
+  --tl-logo-accent: 232 163 61;
+}

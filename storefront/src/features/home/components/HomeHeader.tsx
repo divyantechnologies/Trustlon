@@ -8,6 +8,7 @@ import { useAuth } from '@/features/auth';
 import { SearchBar } from '../../search/SearchBar';
 import { useHome } from '../home-provider';
 import { Icon } from './Icon';
+import { TrustlonAppsMenu } from '../../account/components/TrustlonApps';
 export function HomeHeader({
   searchQuery = '',
   onChangeLocation,
@@ -120,6 +121,11 @@ export function HomeHeader({
                   {label}
                 </Link>
               ))}
+              <TrustlonAppsMenu
+                onPick={() => {
+                  if (accountRef.current) accountRef.current.open = false;
+                }}
+              />
               {auth.status === 'authenticated' && (
                 <button
                   onClick={() => {

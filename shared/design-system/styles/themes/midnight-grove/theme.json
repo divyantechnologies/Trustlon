@@ -1,0 +1,59 @@
+{
+  "slug": "midnight-grove",
+  "name": "Midnight Grove",
+  "number": 4,
+  "mode": "dark-sidebars",
+  "mood": "Dark-first, with soft mint and warm amber. Low glare for long shifts and saves power on OLED screens. In the apps: dark sidebars on a soft day ground until the full dark-mode pass.",
+  "bestFor": "Staff panels used for many hours, like logistics, support and night shifts.",
+  "fonts": {
+    "heading": "Space Grotesk",
+    "body": "Inter",
+    "googleFontsQuery": "family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600"
+  },
+  "colors": {
+    "bg": "#F2F5F3",
+    "surface": "#FBFCFB",
+    "ink": "#0F1513",
+    "muted": "#4F5E58",
+    "line": "#DCE4E0",
+    "primary": "#1F6B4C",
+    "onPrimary": "#FFFFFF",
+    "accent": "#E8B86A",
+    "onAccent": "#14161A",
+    "success": "#1F7A55",
+    "warning": "#8F5E0A",
+    "danger": "#B23A3A"
+  },
+  "panels": {
+    "storefront": {
+      "sidebar": "#0A100E",
+      "onSidebar": "#FFFFFF",
+      "accent": "#7ED3A7",
+      "onAccent": "#14161A"
+    },
+    "seller": {
+      "sidebar": "#0B111B",
+      "onSidebar": "#FFFFFF",
+      "accent": "#8FB8F0",
+      "onAccent": "#14161A"
+    },
+    "admin": {
+      "sidebar": "#110E1A",
+      "onSidebar": "#FFFFFF",
+      "accent": "#C3B4F0",
+      "onAccent": "#14161A"
+    },
+    "logistics": {
+      "sidebar": "#15100A",
+      "onSidebar": "#FFFFFF",
+      "accent": "#E8B86A",
+      "onAccent": "#14161A"
+    },
+    "support": {
+      "sidebar": "#170D12",
+      "onSidebar": "#FFFFFF",
+      "accent": "#F0A3B8",
+      "onAccent": "#14161A"
+    }
+  }
+}

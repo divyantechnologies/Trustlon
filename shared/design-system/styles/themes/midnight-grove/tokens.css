@@ -1,0 +1,55 @@
+/* Midnight Grove: theme 04 of 05. Dark-first, with soft mint and warm amber. Low glare for long shifts and saves power on OLED screens. In the apps: dark sidebars on a soft day ground until the full dark-mode pass. */
+:root[data-trustlon-theme="midnight-grove"] {
+  color-scheme: light;
+  --palette-navy-950: #080C0A;
+  --palette-navy-800: #1F6B4C;
+  --palette-navy-700: #1F6B4C;
+  --palette-navy-600: #3A7D61;
+  --palette-navy-500: #5E947E;
+  --palette-navy-200: #CBDCD4;
+  --palette-navy-50: #E9F0ED;
+  --palette-white: #FBFCFB;
+  --palette-grey-50: #F2F5F3;
+  --palette-grey-200: #DCE4E0;
+  --palette-grey-300: #BDC5C1;
+  --palette-grey-500: #4F5E58;
+  --palette-grey-600: #4F5E58;
+  --palette-grey-900: #0F1513;
+  --palette-amber-500: #E8B86A;
+  --palette-green-700: #1F7A55;
+  --palette-red-700: #B23A3A;
+  --palette-teal-700: #0B111B;
+  --color-bg: #F2F5F3;
+  --color-surface: #FBFCFB;
+  --color-text: #0F1513;
+  --color-muted: #4F5E58;
+  --color-placeholder: #4F5E58;
+  --color-border: #DCE4E0;
+  --color-border-strong: #BDC5C1;
+  --color-primary: #1F6B4C;
+  --color-primary-hover: #3A7D61;
+  --color-primary-soft: #E9F0ED;
+  --color-on-primary: #FFFFFF;
+  --color-focus: #5E947E;
+  --color-accent: #E8B86A;
+  --color-success: #1F7A55;
+  --color-error: #B23A3A;
+  --color-warning: #8F5E0A;
+  --color-neutral-soft: #F2F5F3;
+  --color-disabled-bg: #DCE4E0;
+  --color-disabled-text: #4F5E58;
+  --color-error-soft: color-mix(in srgb, #B23A3A 12%, #FBFCFB);
+  --color-warning-soft: color-mix(in srgb, #8F5E0A 12%, #FBFCFB);
+  --color-success-soft: color-mix(in srgb, #1F7A55 12%, #FBFCFB);
+  --theme-font-heading: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --theme-font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  /* Settings › Theme variables ("r g b"), so older pages follow the theme too */
+  --tl-navy: 8 12 10;
+  --tl-navy-700: 31 107 76;
+  --tl-navy-50: 233 240 237;
+  --tl-teal: 31 122 85;
+  --tl-teal-600: 31 122 85;
+  --tl-teal-50: 225 236 231;
+  --tl-cream: 242 245 243;
+  --tl-logo-accent: 232 184 106;
+}

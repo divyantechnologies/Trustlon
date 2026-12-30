@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@trustlon/design-system/index.css";
+@import '@trustlon/design-system/themes.css';
 @source "../../../shared/design-system";
 @source "../../src";
 @layer base { body { @apply min-h-screen bg-bg font-body text-text antialiased; } button, a, input, select, textarea { @apply min-h-11; } }

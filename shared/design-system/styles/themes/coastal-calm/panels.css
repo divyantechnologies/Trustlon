@@ -1,0 +1,41 @@
+/* Coastal Calm: each app gets its own sidebar and accent colour. Set data-app on <html>. */
+:root[data-trustlon-theme="coastal-calm"][data-app="storefront"] {
+  --color-panel: #0E5A66;
+  --color-panel-deep: #0B4650;
+  --color-on-panel: #FFFFFF;
+  --color-on-panel-muted: color-mix(in srgb, #FFFFFF 72%, #0E5A66);
+  --color-app-accent: #F4A48E;
+  --color-on-app-accent: #14161A;
+}
+:root[data-trustlon-theme="coastal-calm"][data-app="seller"] {
+  --color-panel: #1D4E89;
+  --color-panel-deep: #173D6B;
+  --color-on-panel: #FFFFFF;
+  --color-on-panel-muted: color-mix(in srgb, #FFFFFF 72%, #1D4E89);
+  --color-app-accent: #9EC2F0;
+  --color-on-app-accent: #14161A;
+}
+:root[data-trustlon-theme="coastal-calm"][data-app="admin"] {
+  --color-panel: #1E2A33;
+  --color-panel-deep: #172128;
+  --color-on-panel: #FFFFFF;
+  --color-on-panel-muted: color-mix(in srgb, #FFFFFF 72%, #1E2A33);
+  --color-app-accent: #8FD0D8;
+  --color-on-app-accent: #14161A;
+}
+:root[data-trustlon-theme="coastal-calm"][data-app="logistics"] {
+  --color-panel: #8C4A2F;
+  --color-panel-deep: #6D3A25;
+  --color-on-panel: #FFFFFF;
+  --color-on-panel-muted: color-mix(in srgb, #FFFFFF 72%, #8C4A2F);
+  --color-app-accent: #F3BE9C;
+  --color-on-app-accent: #14161A;
+}
+:root[data-trustlon-theme="coastal-calm"][data-app="support"] {
+  --color-panel: #3B5B4F;
+  --color-panel-deep: #2E473E;
+  --color-on-panel: #FFFFFF;
+  --color-on-panel-muted: color-mix(in srgb, #FFFFFF 72%, #3B5B4F);
+  --color-app-accent: #A9DCC4;
+  --color-on-app-accent: #14161A;
+}

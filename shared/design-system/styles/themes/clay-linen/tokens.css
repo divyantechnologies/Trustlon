@@ -1,0 +1,55 @@
+/* Clay & Linen: theme 02 of 05. Terracotta, linen and sage. Warm, handmade and calm, with low blue light. */
+:root[data-trustlon-theme="clay-linen"] {
+  color-scheme: light;
+  --palette-navy-950: #7B3420;
+  --palette-navy-800: #A4462A;
+  --palette-navy-700: #A4462A;
+  --palette-navy-600: #AF5C44;
+  --palette-navy-500: #BD7A66;
+  --palette-navy-200: #EBD3C8;
+  --palette-navy-50: #F8EDE5;
+  --palette-white: #FFFBF5;
+  --palette-grey-50: #F6EFE6;
+  --palette-grey-200: #E6DACB;
+  --palette-grey-300: #CABEB0;
+  --palette-grey-500: #65564C;
+  --palette-grey-600: #65564C;
+  --palette-grey-900: #2A1F1A;
+  --palette-amber-500: #3D6B5A;
+  --palette-green-700: #3D6B5A;
+  --palette-red-700: #A3322B;
+  --palette-teal-700: #5B3A2E;
+  --color-bg: #F6EFE6;
+  --color-surface: #FFFBF5;
+  --color-text: #2A1F1A;
+  --color-muted: #65564C;
+  --color-placeholder: #65564C;
+  --color-border: #E6DACB;
+  --color-border-strong: #CABEB0;
+  --color-primary: #A4462A;
+  --color-primary-hover: #AF5C44;
+  --color-primary-soft: #F8EDE5;
+  --color-on-primary: #FFFFFF;
+  --color-focus: #BD7A66;
+  --color-accent: #3D6B5A;
+  --color-success: #3D6B5A;
+  --color-error: #A3322B;
+  --color-warning: #8E610C;
+  --color-neutral-soft: #F6EFE6;
+  --color-disabled-bg: #E6DACB;
+  --color-disabled-text: #65564C;
+  --color-error-soft: color-mix(in srgb, #A3322B 12%, #FFFBF5);
+  --color-warning-soft: color-mix(in srgb, #8E610C 12%, #FFFBF5);
+  --color-success-soft: color-mix(in srgb, #3D6B5A 12%, #FFFBF5);
+  --theme-font-heading: "DM Serif Display", "Segoe UI", system-ui, sans-serif;
+  --theme-font-body: "DM Sans", "Segoe UI", system-ui, sans-serif;
+  /* Settings › Theme variables ("r g b"), so older pages follow the theme too */
+  --tl-navy: 123 52 32;
+  --tl-navy-700: 164 70 42;
+  --tl-navy-50: 248 237 229;
+  --tl-teal: 61 107 90;
+  --tl-teal-600: 61 107 90;
+  --tl-teal-50: 232 234 226;
+  --tl-cream: 246 239 230;
+  --tl-logo-accent: 61 107 90;
+}

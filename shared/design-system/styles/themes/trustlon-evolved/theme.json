@@ -1,0 +1,59 @@
+{
+  "slug": "trustlon-evolved",
+  "name": "Trustlon Evolved",
+  "number": 5,
+  "mode": "light",
+  "mood": "Today’s navy, teal and cream, refined. Same brand, more polish and a clear colour for each panel.",
+  "bestFor": "Keeping the current brand and code, with the smallest change for the team.",
+  "fonts": {
+    "heading": "Sora",
+    "body": "Figtree",
+    "googleFontsQuery": "family=Sora:wght@500;600&family=Figtree:wght@400;500;600"
+  },
+  "colors": {
+    "bg": "#F8F7F5",
+    "surface": "#FFFFFF",
+    "ink": "#1A1B2E",
+    "muted": "#5F5B58",
+    "line": "#E6E3DE",
+    "primary": "#1E2A5E",
+    "onPrimary": "#FFFFFF",
+    "accent": "#E8A33D",
+    "onAccent": "#14161A",
+    "success": "#0F7A52",
+    "warning": "#9A6414",
+    "danger": "#C73A45"
+  },
+  "panels": {
+    "storefront": {
+      "sidebar": "#1E2A5E",
+      "onSidebar": "#FFFFFF",
+      "accent": "#E8A33D",
+      "onAccent": "#14161A"
+    },
+    "seller": {
+      "sidebar": "#0F766E",
+      "onSidebar": "#FFFFFF",
+      "accent": "#8FE0D4",
+      "onAccent": "#14161A"
+    },
+    "admin": {
+      "sidebar": "#0E1330",
+      "onSidebar": "#FFFFFF",
+      "accent": "#A9B4F0",
+      "onAccent": "#14161A"
+    },
+    "logistics": {
+      "sidebar": "#7A4F12",
+      "onSidebar": "#FFFFFF",
+      "accent": "#F2C77A",
+      "onAccent": "#14161A"
+    },
+    "support": {
+      "sidebar": "#34478F",
+      "onSidebar": "#FFFFFF",
+      "accent": "#C4CDF5",
+      "onAccent": "#14161A"
+    }
+  }
+}

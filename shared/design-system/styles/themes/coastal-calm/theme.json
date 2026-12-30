@@ -1,0 +1,59 @@
+{
+  "slug": "coastal-calm",
+  "name": "Coastal Calm",
+  "number": 3,
+  "mode": "light",
+  "mood": "Sea teal, misty white and a soft coral. Clean, airy and easy on the eyes all day.",
+  "bestFor": "A modern, friendly marketplace that wants a fresh and light everyday feel.",
+  "fonts": {
+    "heading": "Outfit",
+    "body": "Manrope",
+    "googleFontsQuery": "family=Outfit:wght@500;600&family=Manrope:wght@400;500;600"
+  },
+  "colors": {
+    "bg": "#F1F5F4",
+    "surface": "#FBFDFC",
+    "ink": "#102A30",
+    "muted": "#4C6165",
+    "line": "#D9E3E2",
+    "primary": "#0E5A66",
+    "onPrimary": "#FFFFFF",
+    "accent": "#E07A5F",
+    "onAccent": "#14161A",
+    "success": "#1F7A55",
+    "warning": "#8F5E0A",
+    "danger": "#B23A3A"
+  },
+  "panels": {
+    "storefront": {
+      "sidebar": "#0E5A66",
+      "onSidebar": "#FFFFFF",
+      "accent": "#F4A48E",
+      "onAccent": "#14161A"
+    },
+    "seller": {
+      "sidebar": "#1D4E89",
+      "onSidebar": "#FFFFFF",
+      "accent": "#9EC2F0",
+      "onAccent": "#14161A"
+    },
+    "admin": {
+      "sidebar": "#1E2A33",
+      "onSidebar": "#FFFFFF",
+      "accent": "#8FD0D8",
+      "onAccent": "#14161A"
+    },
+    "logistics": {
+      "sidebar": "#8C4A2F",
+      "onSidebar": "#FFFFFF",
+      "accent": "#F3BE9C",
+      "onAccent": "#14161A"
+    },
+    "support": {
+      "sidebar": "#3B5B4F",
+      "onSidebar": "#FFFFFF",
+      "accent": "#A9DCC4",
+      "onAccent": "#14161A"
+    }
+  }
+}

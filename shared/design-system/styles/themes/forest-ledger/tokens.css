@@ -1,0 +1,55 @@
+/* Forest Ledger: theme 01 of 05. Deep forest green, warm paper and a quiet gold. Feels like a trusted, earth-first brand. */
+:root[data-trustlon-theme="forest-ledger"] {
+  color-scheme: light;
+  --palette-navy-950: #173A2C;
+  --palette-navy-800: #1F4D3A;
+  --palette-navy-700: #1F4D3A;
+  --palette-navy-600: #3A6252;
+  --palette-navy-500: #5E7F71;
+  --palette-navy-200: #CBD5CD;
+  --palette-navy-50: #EAEDE8;
+  --palette-white: #FCFBF7;
+  --palette-grey-50: #F5F3EC;
+  --palette-grey-200: #E2DED3;
+  --palette-grey-300: #C4C2B8;
+  --palette-grey-500: #56605A;
+  --palette-grey-600: #56605A;
+  --palette-grey-900: #1C2420;
+  --palette-amber-500: #C08A2E;
+  --palette-green-700: #2E7D4F;
+  --palette-red-700: #B3402F;
+  --palette-teal-700: #2F5D50;
+  --color-bg: #F5F3EC;
+  --color-surface: #FCFBF7;
+  --color-text: #1C2420;
+  --color-muted: #56605A;
+  --color-placeholder: #56605A;
+  --color-border: #E2DED3;
+  --color-border-strong: #C4C2B8;
+  --color-primary: #1F4D3A;
+  --color-primary-hover: #3A6252;
+  --color-primary-soft: #EAEDE8;
+  --color-on-primary: #FFFFFF;
+  --color-focus: #5E7F71;
+  --color-accent: #C08A2E;
+  --color-success: #2E7D4F;
+  --color-error: #B3402F;
+  --color-warning: #9A6210;
+  --color-neutral-soft: #F5F3EC;
+  --color-disabled-bg: #E2DED3;
+  --color-disabled-text: #56605A;
+  --color-error-soft: color-mix(in srgb, #B3402F 12%, #FCFBF7);
+  --color-warning-soft: color-mix(in srgb, #9A6210 12%, #FCFBF7);
+  --color-success-soft: color-mix(in srgb, #2E7D4F 12%, #FCFBF7);
+  --theme-font-heading: "Fraunces", "Segoe UI", system-ui, sans-serif;
+  --theme-font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  /* Settings › Theme variables ("r g b"), so older pages follow the theme too */
+  --tl-navy: 23 58 44;
+  --tl-navy-700: 31 77 58;
+  --tl-navy-50: 234 237 232;
+  --tl-teal: 46 125 79;
+  --tl-teal-600: 46 125 79;
+  --tl-teal-50: 227 236 227;
+  --tl-cream: 245 243 236;
+  --tl-logo-accent: 192 138 46;
+}

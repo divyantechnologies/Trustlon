@@ -1,0 +1,14 @@
+/* All five Trustlon themes. Nothing changes until <html data-trustlon-theme="…"> is set. */
+@import "./forest-ledger/tokens.css";
+@import "./forest-ledger/panels.css";
+@import "./clay-linen/tokens.css";
+@import "./clay-linen/panels.css";
+@import "./coastal-calm/tokens.css";
+@import "./coastal-calm/panels.css";
+@import "./midnight-grove/tokens.css";
+@import "./midnight-grove/panels.css";
+@import "./trustlon-evolved/tokens.css";
+@import "./trustlon-evolved/panels.css";
+
+/* Headings take the theme's display font. */
+:root[data-trustlon-theme] :is(h1, h2, h3) { font-family: var(--theme-font-heading); }

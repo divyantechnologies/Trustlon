@@ -1,0 +1,41 @@
+/* Forest Ledger: each app gets its own sidebar and accent colour. Set data-app on <html>. */
+:root[data-trustlon-theme="forest-ledger"][data-app="storefront"] {
+  --color-panel: #1F4D3A;
+  --color-panel-deep: #183C2D;
+  --color-on-panel: #FFFFFF;
+  --color-on-panel-muted: color-mix(in srgb, #FFFFFF 72%, #1F4D3A);
+  --color-app-accent: #C08A2E;
+  --color-on-app-accent: #14161A;
+}
+:root[data-trustlon-theme="forest-ledger"][data-app="seller"] {
+  --color-panel: #2F5D50;
+  --color-panel-deep: #25493E;
+  --color-on-panel: #FFFFFF;
+  --color-on-panel-muted: color-mix(in srgb, #FFFFFF 72%, #2F5D50);
+  --color-app-accent: #D9B26A;
+  --color-on-app-accent: #14161A;
+}
+:root[data-trustlon-theme="forest-ledger"][data-app="admin"] {
+  --color-panel: #23282B;
+  --color-panel-deep: #1B1F22;
+  --color-on-panel: #FFFFFF;
+  --color-on-panel-muted: color-mix(in srgb, #FFFFFF 72%, #23282B);
+  --color-app-accent: #9CC5B0;
+  --color-on-app-accent: #14161A;
+}
+:root[data-trustlon-theme="forest-ledger"][data-app="logistics"] {
+  --color-panel: #5E4419;
+  --color-panel-deep: #493514;
+  --color-on-panel: #FFFFFF;
+  --color-on-panel-muted: color-mix(in srgb, #FFFFFF 72%, #5E4419);
+  --color-app-accent: #E0B060;
+  --color-on-app-accent: #14161A;
+}
+:root[data-trustlon-theme="forest-ledger"][data-app="support"] {
+  --color-panel: #2C4A63;
+  --color-panel-deep: #223A4D;
+  --color-on-panel: #FFFFFF;
+  --color-on-panel-muted: color-mix(in srgb, #FFFFFF 72%, #2C4A63);
+  --color-app-accent: #A9C8E0;
+  --color-on-app-accent: #14161A;
+}

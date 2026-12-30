@@ -1,0 +1,59 @@
+{
+  "slug": "forest-ledger",
+  "name": "Forest Ledger",
+  "number": 1,
+  "mode": "light",
+  "mood": "Deep forest green, warm paper and a quiet gold. Feels like a trusted, earth-first brand.",
+  "bestFor": "An eco-first marketplace that wants to look established and premium.",
+  "fonts": {
+    "heading": "Fraunces",
+    "body": "Inter",
+    "googleFontsQuery": "family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600"
+  },
+  "colors": {
+    "bg": "#F5F3EC",
+    "surface": "#FCFBF7",
+    "ink": "#1C2420",
+    "muted": "#56605A",
+    "line": "#E2DED3",
+    "primary": "#1F4D3A",
+    "onPrimary": "#FFFFFF",
+    "accent": "#C08A2E",
+    "onAccent": "#14161A",
+    "success": "#2E7D4F",
+    "warning": "#9A6210",
+    "danger": "#B3402F"
+  },
+  "panels": {
+    "storefront": {
+      "sidebar": "#1F4D3A",
+      "onSidebar": "#FFFFFF",
+      "accent": "#C08A2E",
+      "onAccent": "#14161A"
+    },
+    "seller": {
+      "sidebar": "#2F5D50",
+      "onSidebar": "#FFFFFF",
+      "accent": "#D9B26A",
+      "onAccent": "#14161A"
+    },
+    "admin": {
+      "sidebar": "#23282B",
+      "onSidebar": "#FFFFFF",
+      "accent": "#9CC5B0",
+      "onAccent": "#14161A"
+    },
+    "logistics": {
+      "sidebar": "#5E4419",
+      "onSidebar": "#FFFFFF",
+      "accent": "#E0B060",
+      "onAccent": "#14161A"
+    },
+    "support": {
+      "sidebar": "#2C4A63",
+      "onSidebar": "#FFFFFF",
+      "accent": "#A9C8E0",
+      "onAccent": "#14161A"
+    }
+  }
+}

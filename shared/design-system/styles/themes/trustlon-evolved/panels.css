@@ -1,0 +1,41 @@
+/* Trustlon Evolved: each app gets its own sidebar and accent colour. Set data-app on <html>. */
+:root[data-trustlon-theme="trustlon-evolved"][data-app="storefront"] {
+  --color-panel: #1E2A5E;
+  --color-panel-deep: #172149;
+  --color-on-panel: #FFFFFF;
+  --color-on-panel-muted: color-mix(in srgb, #FFFFFF 72%, #1E2A5E);
+  --color-app-accent: #E8A33D;
+  --color-on-app-accent: #14161A;
+}
+:root[data-trustlon-theme="trustlon-evolved"][data-app="seller"] {
+  --color-panel: #0F766E;
+  --color-panel-deep: #0C5C56;
+  --color-on-panel: #FFFFFF;
+  --color-on-panel-muted: color-mix(in srgb, #FFFFFF 72%, #0F766E);
+  --color-app-accent: #8FE0D4;
+  --color-on-app-accent: #14161A;
+}
+:root[data-trustlon-theme="trustlon-evolved"][data-app="admin"] {
+  --color-panel: #0E1330;
+  --color-panel-deep: #0B0F25;
+  --color-on-panel: #FFFFFF;
+  --color-on-panel-muted: color-mix(in srgb, #FFFFFF 72%, #0E1330);
+  --color-app-accent: #A9B4F0;
+  --color-on-app-accent: #14161A;
+}
+:root[data-trustlon-theme="trustlon-evolved"][data-app="logistics"] {
+  --color-panel: #7A4F12;
+  --color-panel-deep: #5F3E0E;
+  --color-on-panel: #FFFFFF;
+  --color-on-panel-muted: color-mix(in srgb, #FFFFFF 72%, #7A4F12);
+  --color-app-accent: #F2C77A;
+  --color-on-app-accent: #14161A;
+}
+:root[data-trustlon-theme="trustlon-evolved"][data-app="support"] {
+  --color-panel: #34478F;
+  --color-panel-deep: #293770;
+  --color-on-panel: #FFFFFF;
+  --color-on-panel-muted: color-mix(in srgb, #FFFFFF 72%, #34478F);
+  --color-app-accent: #C4CDF5;
+  --color-on-app-accent: #14161A;
+}
